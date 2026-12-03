@@ -121,7 +121,19 @@ def test_fake_verifier_dedupes_on_normalized_sql(tmp_path):
     stats = filter_runs(raw, tmp_path, verify_fn=fake_verify)
     assert stats["pass"] == 2
     assert stats["kept_after_dedupe"] == 1
+    assert stats["duplicates_after_dedupe"] == 1
+    duplicate = json.loads((tmp_path / "duplicates.jsonl").read_text(encoding="utf-8"))
+    assert duplicate["reason"] == "PASS"
+    assert duplicate["filter_reason"] == "DUPLICATE_SQL"
+    assert duplicate["duplicate_of"] == {"seed": 0, "run_idx": 0}
+    assert duplicate["run_idx"] == 1
+    rejected = json.loads((tmp_path / "rejected.jsonl").read_text(encoding="utf-8"))
+    assert rejected["reason"] == "FAIL_NO_SQL"
+    assert stats["total_runs"] == stats["kept_after_dedupe"] + len([rejected]) + stats["duplicates_after_dedupe"]
     assert stats["fail_histogram"]["FAIL_NO_SQL"] == 1
+    assert stats["filter_rejection_histogram"]["FAIL_NO_SQL"] == 1
+    assert stats["filter_rejection_histogram"]["DUPLICATE_SQL"] == 1
+    assert sum(stats["filter_rejection_histogram"].values()) + stats["kept_after_dedupe"] == stats["total_runs"]
     assert stats["tasks"]["both_pass_and_fail"] == 1
     assert stats["tasks"]["at_least_one_pass"] == 1
 

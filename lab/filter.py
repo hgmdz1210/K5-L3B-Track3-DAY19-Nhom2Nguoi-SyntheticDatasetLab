@@ -1,4 +1,4 @@
-"""Chấm lại data/raw.jsonl bằng verify, ghi kept.jsonl, rejected.jsonl, stats.json.
+"""Chấm raw bằng verify, ghi kept, rejected, duplicates và stats.
 
 Chủ file: Phạm Thanh An.
 Tham số: --in data/raw.jsonl --out <thư mục> (mặc định data/). Hưng chạy với --out thư mục khác.
@@ -78,7 +78,8 @@ def filter_runs(in_path: Path, out_dir: Path, verify_fn=verify) -> dict:
 
     kept: list[dict] = []
     rejected: list[dict] = []
-    seen: set[tuple[str, str]] = set()
+    duplicates: list[dict] = []
+    seen: dict[tuple[str, str], dict] = {}
     reasons_by_task: dict[str, list[str]] = defaultdict(list)
     tier_of: dict[str, str] = {}
     n_pass = 0
@@ -99,8 +100,11 @@ def filter_runs(in_path: Path, out_dir: Path, verify_fn=verify) -> dict:
         enriched["normalized_sql"] = norm
         key = (task.task_id, norm)
         if key in seen:
+            enriched["filter_reason"] = "DUPLICATE_SQL"
+            enriched["duplicate_of"] = {"seed": seen[key]["seed"], "run_idx": seen[key]["run_idx"]}
+            duplicates.append(enriched)
             continue
-        seen.add(key)
+        seen[key] = row
         kept.append(enriched)
 
     histogram = {reason: 0 for reason in FAIL_REASONS}
@@ -146,6 +150,7 @@ def filter_runs(in_path: Path, out_dir: Path, verify_fn=verify) -> dict:
         "total_runs": total,
         "pass": n_pass,
         "kept_after_dedupe": len(kept),
+        "duplicates_after_dedupe": len(duplicates),
         "pass_rate": round(n_pass / total, 4) if total else 0,
         "tasks": {
             "at_least_one_pass": at_least_one_pass,
@@ -155,6 +160,7 @@ def filter_runs(in_path: Path, out_dir: Path, verify_fn=verify) -> dict:
             "all_fail": all_fail,
         },
         "fail_histogram": histogram,
+        "filter_rejection_histogram": {**histogram, "DUPLICATE_SQL": len(duplicates)},
         "by_tier": by_tier,
         "model": models[0] if len(models) == 1 else models,
         "temperature": temps[0] if len(temps) == 1 else temps,
@@ -166,13 +172,14 @@ def filter_runs(in_path: Path, out_dir: Path, verify_fn=verify) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     _write_jsonl(out_dir / "kept.jsonl", kept)
     _write_jsonl(out_dir / "rejected.jsonl", rejected)
+    _write_jsonl(out_dir / "duplicates.jsonl", duplicates)
     (out_dir / "stats.json").write_text(
         json.dumps(stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     return stats
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Chấm raw.jsonl, ghi kept/rejected/stats.")
+    parser = argparse.ArgumentParser(description="Chấm raw.jsonl, ghi kept/rejected/duplicates/stats.")
     parser.add_argument("--in", dest="in_path", type=Path, default=DEFAULT_RAW)
     parser.add_argument("--out", dest="out_dir", type=Path, default=DEFAULT_OUT)
     args = parser.parse_args(argv)
