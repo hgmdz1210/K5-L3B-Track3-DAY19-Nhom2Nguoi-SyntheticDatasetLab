@@ -24,7 +24,7 @@ Vai do nhóm tự chia theo hai phần của lab:
 | STT | Họ và tên | MSSV | Vai |
 | --: | --------- | ---- | --- |
 |   1 | Đoàn Sỹ Hưng | 2A202603990 | Environment + Verifier |
-|   2 | Phạm Thanh An |      | Dataset và README |
+|   2 | Phạm Thanh An | 2A202603913 | Dataset và README |
 |   3 |           |      |     |
 
 ## Cá nhân
@@ -50,7 +50,7 @@ Phần 1 (environment, verifier): `lab/env.py`, `lab/tasks.py`, `lab/verifier.py
 - Chạy lại: `python -m pytest` → 39 test, gồm lời giải tham chiếu của 200 seed đều PASS và 50 seed bị bắt khi gõ cứng hằng số.
 - Chưa chạy: ca lừa 8–9 (cần output thật của model), chấm trên output thật của qwen.
 
-## PhamThanhAn-MSSV
+## PhamThanhAn-2A202603913
 
 ### Phần việc phụ trách
 
@@ -66,6 +66,6 @@ Phần 2 (dataset và README): `lab/model.py`, `lab/generate.py`, `lab/filter.py
 
 ### Bằng chứng
 
-- Commit `0fc7496` (pipeline và data v1), `49fe645` (sửa prompt), `a446f89` (data v2 và README); v3: `7e37650`; lần chấm lại sau snapshot C xem lịch sử Git của nhánh.
+- Commit `0fc7496` (pipeline và data v1), `49fe645` (sửa prompt), `a446f89` (data v2 và README); v3: `7e37650`; chấm lại sau snapshot C: `5cf6f02`.
 - Chạy lại: `python lab/generate.py --n 50 --k 4`, `python lab/filter.py --in data/raw.jsonl --out data`, `python -m pytest` (57 test). Chấm lại v1 hoặc v2: checkout commit tương ứng.
-- MSSV chưa điền. Hưng điền vào bảng thành viên khi nhận MSSV.
+- Họ tên: Phạm Thanh An; MSSV: `2A202603913` (An cung cấp và yêu cầu cập nhật).
