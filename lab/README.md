@@ -28,29 +28,29 @@ Ca do Hưng viết thành test trong `lab/tests/test_verifier.py`, chạy lại 
 
 ## 5. Số liệu
 
-Cấu hình: `qwen3.5:4b` (Ollama, id `d8b0f5e9760c`), temperature 0.8, `think` tắt bằng `reasoning_effort: none`, seed Ollama = `19 + seed*1000 + run_idx`. Chạy từ 2026-12-03T15:34:42 đến 2026-12-03T15:58:08. Trung bình 2,169 giây/lượt. Số dưới đây chép từ `data/stats.json`.
+Cả hai lần: `qwen3.5:4b` (Ollama, id `d8b0f5e9760c`), temperature 0.8, `think` tắt bằng `reasoning_effort: none`, seed Ollama = `19 + seed*1000 + run_idx`, N = 150, k = 4. v1 chạy 2026-12-03T15:34:42–15:58:08 (2,169 giây/lượt). v2 chạy 2026-12-03T16:18:34–16:37:12 (1,866 giây/lượt). Pass rate, `FAIL_SQL_ERROR` và số giữ chép từ `data/v1/stats.json` và `data/stats.json`. Số PASS của template doanh thu đếm bằng `verify` trên từng dòng raw có câu hỏi bắt đầu bằng «Tính doanh thu».
 
-| | |
-|---|---|
-| N, k, tổng lượt | 150, 4, 600 |
-| PASS | 407 (pass rate 0,6783) |
-| Giữ sau dedupe | 310 |
-| Task có ≥1 PASS / cả PASS lẫn FAIL / toàn PASS hoặc toàn FAIL | 132 / 68 / 82 (trong đó toàn PASS 64, toàn FAIL 18) |
-| Theo tier (task, PASS/lượt) | easy 26, 90/104; medium 65, 162/260; hard 59, 155/236 |
-| FAIL | `FAIL_WRONG_RESULT` 113, `FAIL_SQL_ERROR` 73, `FAIL_WRONG_ON_SNAPSHOT_B` 6, `FAIL_MULTI_STATEMENT` 1. Các mã còn lại 0 |
+| | v1 | v2 |
+|---|---|---|
+| Pass rate | 0,6783 (407/600) | 0,65 (390/600) |
+| PASS template doanh thu | 9/92 | 18/92 |
+| `FAIL_SQL_ERROR` | 73 | 68 |
+| Giữ sau dedupe | 310 | 323 |
+
+v2: task có ≥1 PASS / cả PASS lẫn FAIL / toàn PASS hoặc toàn FAIL = 138 / 93 / 57 (toàn PASS 45, toàn FAIL 12). Theo tier (task, PASS/lượt): easy 26, 87/104; medium 65, 146/260; hard 59, 157/236. FAIL còn lại: `FAIL_WRONG_RESULT` 133, `FAIL_WRONG_ON_SNAPSHOT_B` 9. Các mã khác 0. Alias `AS doanh thu`: 42 lượt v1 (đều `FAIL_SQL_ERROR` khi chấm lại bằng verifier hiện tại), 0 lượt v2.
 
 ## 6. Mẫu bị loại
 
-Lấy từ `data/rejected.jsonl`.
+Lấy từ `data/rejected.jsonl` của v2.
 
-- `s0000`: thiếu `LIMIT 4` nên trả mọi khách, `FAIL_WRONG_RESULT`.
-- `s0001`: bịa bảng `category_c`, `FAIL_SQL_ERROR`.
-- `s0011`: đếm đơn đang giao nhưng join thêm `order_items`, đúng ở snapshot A và sai ở B, `FAIL_WRONG_ON_SNAPSHOT_B`.
-- `s0106`: dấu đóng khối mã dính vào câu SQL, `FAIL_MULTI_STATEMENT`.
+- `s0049`: alias `doanh_thu` hợp lệ, nhưng `AND`/`OR` không có ngoặc nên điều kiện «hoàn thành» chỉ dính vào tháng 10, `FAIL_WRONG_RESULT`.
+- `s0015`: thiếu `LIMIT 3` nên trả mọi khách, `FAIL_WRONG_RESULT`.
+- `s0046`: dùng `o.status` mà không join `orders`, `FAIL_SQL_ERROR`.
+- `s0011`: so tháng bằng `'7'` thay vì `'07'`, đúng ở snapshot A và sai ở B, `FAIL_WRONG_ON_SNAPSHOT_B`.
 
 ## 7. Còn thiếu và giới hạn
 
-Một miền, một schema, chỉ SQLite. Verifier không chấm chất lượng câu SQL, chỉ chấm kết quả ở hai snapshot. Một câu sai mà tình cờ đúng cả hai snapshot vẫn lọt. Lời giải thích đứng sau câu SQL không có khối mã thường thành `FAIL_SQL_ERROR`. Ca lừa số 9 (`LIMIT` khi đề không yêu cầu) chưa ghi trên output thật. Chưa kiểm tay 15 mẫu (`data/audit_an.csv`) và chưa train thử.
+Một miền, một schema, chỉ SQLite. Verifier không chấm chất lượng câu SQL, chỉ chấm kết quả ở hai snapshot. Một câu sai mà tình cờ đúng cả hai snapshot vẫn lọt. Ca 9 trên data thật: 0 lượt PASS của v1 và 0 lượt PASS của v2 có `LIMIT` trong khi gold không có. Prompt v1 khiến model đặt alias có khoảng trắng (`AS doanh thu`, 42 lượt); v2 đã cấm alias đó. Bản v1 nằm ở `data/v1/`. Muốn chạy lại đúng prompt và verifier của v1 thì checkout commit `0fc7496`. Kiểm tay 15 mẫu v2 (8 PASS, 7 FAIL, `random.Random(19)`), verifier đồng ý 15/15, ghi ở `data/audit_an.csv`. Chưa train thử.
 
 ## 8. AI coding assistant
 

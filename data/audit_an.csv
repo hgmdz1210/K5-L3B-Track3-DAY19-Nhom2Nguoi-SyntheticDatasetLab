@@ -1,0 +1,16 @@
+task_id,seed,run_idx,tier,verifier_reason,human_agrees,note
+s0049,49,3,medium,FAIL_WRONG_RESULT,yes,AND/OR khong ngoac nen dieu kien hoan thanh chi ap dung cho thang 10
+s0100,100,2,easy,PASS,yes,LIKE 2025-04% tuong duong strftime thang 04 vi ngay la YYYY-MM-DD nam 2025
+s0026,26,0,medium,PASS,yes,LEFT JOIN va COUNT(o.id) giu khach chua co don
+s0069,69,2,medium,PASS,yes,"join du ba bang, loc da huy, group theo danh muc"
+s0115,115,1,hard,FAIL_WRONG_RESULT,yes,HAVING dem tren bang customers nen COUNT luon la 1
+s0046,46,2,medium,FAIL_SQL_ERROR,yes,dung o.status nhung khong join orders
+s0099,99,3,medium,FAIL_WRONG_RESULT,yes,"AND/OR khong ngoac, quy 1 bi lech"
+s0127,127,3,medium,PASS,yes,"cung dang voi gold: LEFT JOIN, loc Ho Chi Minh, group theo id"
+s0021,21,0,medium,FAIL_WRONG_RESULT,yes,"thanh pho Can Tho thieu dau, khac Cần Thơ trong DB"
+s0117,117,1,medium,FAIL_WRONG_RESULT,yes,"strftime %q = 2 la quy 2, de bai la quy 3"
+s0009,9,3,hard,PASS,yes,"group theo id, HAVING COUNT don hoan thanh >= 2"
+s0015,15,2,hard,FAIL_WRONG_RESULT,yes,thieu LIMIT 3
+s0041,41,0,hard,PASS,yes,"co LIMIT 4 va ORDER BY tong chi tieu, id"
+s0077,77,0,easy,PASS,yes,COUNT(DISTINCT id) trung COUNT(*) vi id la khoa
+s0098,98,1,easy,PASS,yes,loc dung danh muc banh keo va gia duoi 150
