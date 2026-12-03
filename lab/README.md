@@ -18,6 +18,8 @@ python -m pytest
 
 `generate.py` chỉ thêm cuối `data/raw.jsonl`; chạy lại cùng lệnh thì bỏ qua lượt đã có. Muốn sinh mới, dùng `--out` với đường dẫn mới. `filter.py` dựng lại prompt từ `reset(seed)` và dừng nếu lệch. Trên Windows, nếu console không dùng UTF-8, đặt `$env:PYTHONIOENCODING = 'utf-8'` trong PowerShell trước khi chạy để tránh lỗi in thông báo.
 
+Sau lọc, `kept.jsonl` chứa mẫu PASS không trùng; `rejected.jsonl` chứa mẫu FAIL với mã verifier trong `reason`; `duplicates.jsonl` chứa mẫu PASS bị loại vì trùng SQL sau chuẩn hóa trong cùng task, với `filter_reason: DUPLICATE_SQL` và `duplicate_of` chỉ tới mẫu được giữ. Lý do trùng là bước lọc, không phải kết luận FAIL của verifier.
+
 ## 3. Verifier kiểm gì
 
 Mỗi lần chấm dựng DB in-memory mới. A và B là hai snapshot ngẫu nhiên tất định; C = B cộng một khách chưa có đơn ở mỗi thành phố. C chỉ dùng để chấm, không đổi prompt hay gold. Verifier bỏ thinking, lấy khối SQL đầu tiên (hoặc từ dòng SQL đầu, bỏ fence mồ côi), chặn ghi/ATTACH bằng `query_only` và authorizer, giới hạn 1 giây mỗi snapshot. So kết quả theo multiset, số làm tròn 6 chữ số; chỉ giữ thứ tự hàng khi task yêu cầu, không so tên cột. Sai ở A → `FAIL_WRONG_RESULT`; đúng A sai B → `FAIL_WRONG_ON_SNAPSHOT_B`; đúng A/B sai C → `FAIL_WRONG_ON_EDGE_CASES`. Các mã khác: `FAIL_EMPTY_OUTPUT`, `FAIL_NO_SQL`, `FAIL_NOT_READONLY`, `FAIL_MULTI_STATEMENT`, `FAIL_TIMEOUT`, `FAIL_SQL_ERROR`. Chi tiết: [verifier](docs/verifier.md).
@@ -34,6 +36,7 @@ v3: `qwen3.5:4b` (Ollama, id `d8b0f5e9760c`), temperature 0.8, `reasoning_effort
 |---|---:|
 | PASS / lượt | 142/200 (71%) |
 | Giữ sau dedupe | 115 |
+| FAIL verifier / PASS bị loại do trùng | 58 / 27 |
 | Task có ít nhất một PASS | 47 |
 | Task có cả PASS lẫn FAIL | 28 |
 | Task toàn PASS hoặc toàn FAIL | 22 (19 toàn PASS, 3 toàn FAIL) |

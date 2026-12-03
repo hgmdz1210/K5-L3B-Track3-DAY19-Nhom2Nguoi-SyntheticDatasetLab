@@ -4,6 +4,7 @@
   "total_runs": 200,
   "pass": 142,
   "kept_after_dedupe": 115,
+  "duplicates_after_dedupe": 27,
   "pass_rate": 0.71,
   "tasks": {
     "at_least_one_pass": 47,
