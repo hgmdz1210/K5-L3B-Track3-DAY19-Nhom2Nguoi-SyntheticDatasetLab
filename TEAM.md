@@ -6,10 +6,10 @@ Hai phần: **environment** (task + verifier) và **dataset** (sinh → chấm �
 
 ## Thông tin nhóm
 
-- Tên nhóm (`TenNhom`, không dấu, không khoảng trắng):
-- Lớp: `L3A` / `L3B`
-- Nơi nộp (repo, notebook hoặc thư mục; hình thức tự do, miễn người khác mở ra và hiểu được):
-- Task nhóm chọn:
+- Tên nhóm (`TenNhom`, không dấu, không khoảng trắng): `Nhom2Nguoi`
+- Lớp: `L3B`
+- Nơi nộp (repo, notebook hoặc thư mục; hình thức tự do, miễn người khác mở ra và hiểu được): repo https://github.com/hgmdz1210/K5-L3B-Track3-DAY19-Nhom2Nguoi-SyntheticDatasetLab, code trong `lab/`, dataset trong `data/`, README một trang ở `lab/README.md`
+- Task nhóm chọn: text-to-SQL trên DB SQLite nhỏ tự sinh (miền cửa hàng). Model nhận schema + câu hỏi tiếng Việt, trả một câu `SELECT`; verifier chạy câu đó trên hai snapshot dữ liệu và so với kết quả của lời giải tham chiếu.
 
 ## Thành viên
 
@@ -23,24 +23,37 @@ Vai do nhóm tự chia theo hai phần của lab:
 
 | STT | Họ và tên | MSSV | Vai |
 | --: | --------- | ---- | --- |
-|   1 |           |      |     |
-|   2 |           |      |     |
+|   1 | Đoàn Sỹ Hưng | 2A202603990 | Environment + Verifier |
+|   2 | Phạm Thanh An |      | Dataset và README |
 |   3 |           |      |     |
 
 ## Cá nhân
 
 Mỗi thành viên tự viết một mục bên dưới (chép mẫu, đổi tiêu đề thành họ tên không dấu và MSSV, ví dụ `## NguyenVanAn-20241234`).
 
-## HoVaTen-MSSV
+## DoanSyHung-2A202603990
 
 ### Phần việc phụ trách
 
-Phần 1 (environment, verifier) hay phần 2 (sinh, chấm, lọc), và file nào.
+Phần 1 (environment, verifier): `lab/env.py`, `lab/tasks.py`, `lab/verifier.py`, `lab/tests/`, `lab/docs/verifier.md`, `lab/docs/redteam.md`.
 
 ### Đóng góp cụ thể
 
-Task làm gì và verifier kiểm điều kiện nào. Ca đã thử lừa: verifier chấm gì, vá thế nào nếu lách được. Nếu phụ trách dataset: sinh bao nhiêu, giữ bao nhiêu, vì sao loại. Nếu dùng AI coding assistant, ghi một dòng ở đây và trong README.
+- Environment: `reset(seed)` dựng DB SQLite in-memory 4 bảng và một câu hỏi tiếng Việt từ 9 template (3 tier). Mỗi seed có hai snapshot dữ liệu A/B; `reset` chỉ trả task có kết quả gold không rỗng và khác nhau giữa A và B.
+- Verifier: lấy khối SQL đầu tiên (bỏ `<think>`), chặn lệnh ghi bằng `query_only` + authorizer chỉ cho đọc, giới hạn 1 giây, so kết quả với gold trên cả hai snapshot. Chi tiết: `lab/docs/verifier.md`.
+- Ca đã thử lừa: `ATTACH DATABASE 'leak.db' AS z` lọt qua `PRAGMA query_only` ở bản đầu và tạo file thật trên đĩa; vá bằng `set_authorizer` chỉ cho SELECT/READ/FUNCTION/RECURSIVE, có test kiểm không tạo file. Các ca khác (hằng số gõ cứng, DELETE, CTE vô hạn, hai khối SQL): `lab/docs/redteam.md`.
+- AI coding assistant: dùng Claude Code để viết code, test và tài liệu; tôi đã đọc lại và giải thích được verifier kiểm gì.
 
 ### Bằng chứng
 
-Đường dẫn file hoặc mã commit. Một lệnh hoặc một lần chạy người khác tính lại được (số sinh, số giữ, số loại). Phần chưa chạy: ghi đúng tình trạng trong mục này và trong README.
+- Commit `f88edfb` (environment + verifier + test), `61508de` (khung thư mục).
+- Chạy lại: `python -m pytest` → 39 test, gồm lời giải tham chiếu của 200 seed đều PASS và 50 seed bị bắt khi gõ cứng hằng số.
+- Chưa chạy: ca lừa 8–9 (cần output thật của model), chấm trên output thật của qwen.
+
+## PhamThanhAn-MSSV
+
+### Phần việc phụ trách
+
+### Đóng góp cụ thể
+
+### Bằng chứng
