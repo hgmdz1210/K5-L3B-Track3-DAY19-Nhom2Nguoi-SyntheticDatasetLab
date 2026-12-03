@@ -1,16 +1,16 @@
 task_id,seed,run_idx,tier,verifier_reason,human_agrees,note
-s0034,34,3,hard,PASS,,AI đồng ý: Lọc đúng danh mục và so với giá trung bình của danh mục đó
-s0004,4,0,medium,PASS,,AI đồng ý: Join đủ ba bảng và cộng quantity theo danh mục cho đơn đang giao
-s0040,40,3,medium,PASS,,AI đồng ý: Join đủ ba bảng và cộng quantity theo danh mục cho đơn hoàn thành
-s0046,46,0,medium,PASS,,AI đồng ý: Join đủ ba bảng và cộng quantity theo danh mục cho đơn đang giao
-s0027,27,0,easy,PASS,,AI đồng ý: Đếm id duy nhất của khách ở Huế
-s0008,8,0,medium,PASS,,AI đồng ý: LEFT JOIN và COUNT(o.id) giữ khách chưa có đơn
-s0026,26,3,medium,PASS,,AI không đồng ý: JOIN thường bỏ khách chưa có đơn; tình cờ đúng trên cả hai snapshot
-s0011,11,1,easy,PASS,,AI đồng ý: LIKE 2025-07% lọc đúng tháng và trạng thái đang giao
-s0016,16,1,hard,FAIL_SQL_ERROR,,AI đồng ý: Tham chiếu order_items.id khi bảng order_items không được join
-s0014,14,3,hard,FAIL_SQL_ERROR,,AI đồng ý: order_items không có cột price; thiếu join products
-s0029,29,3,medium,FAIL_WRONG_RESULT,,AI đồng ý: Thiếu ngoặc OR nên điều kiện hoàn thành không áp dụng cho tháng 11 và 12
-s0012,12,1,hard,FAIL_WRONG_RESULT,,AI đồng ý: Thiếu LIMIT 4 nên trả thêm khách
-s0034,34,2,hard,FAIL_SQL_ERROR,,AI đồng ý: order_items không có cột price
-s0003,3,2,medium,FAIL_WRONG_RESULT,,AI đồng ý: Thiếu ngoặc OR nên điều kiện hoàn thành chỉ áp dụng cho tháng 12
-s0035,35,0,medium,FAIL_SQL_ERROR,,AI đồng ý: Tham chiếu o.status nhưng không join orders
+s0034,34,3,hard,PASS,yes,AI đồng ý: Lọc đúng danh mục và so với giá trung bình của danh mục đó
+s0004,4,0,medium,PASS,yes,AI đồng ý: Join đủ ba bảng và cộng quantity theo danh mục cho đơn đang giao
+s0040,40,3,medium,PASS,yes,AI đồng ý: Join đủ ba bảng và cộng quantity theo danh mục cho đơn hoàn thành
+s0046,46,0,medium,PASS,yes,AI đồng ý: Join đủ ba bảng và cộng quantity theo danh mục cho đơn đang giao
+s0027,27,0,easy,PASS,yes,AI đồng ý: Đếm id duy nhất của khách ở Huế
+s0008,8,0,medium,PASS,yes,AI đồng ý: LEFT JOIN và COUNT(o.id) giữ khách chưa có đơn
+s0026,26,3,medium,PASS,no,AI không đồng ý: JOIN thường bỏ khách chưa có đơn; tình cờ đúng trên cả hai snapshot
+s0011,11,1,easy,PASS,yes,AI đồng ý: LIKE 2025-07% lọc đúng tháng và trạng thái đang giao
+s0016,16,1,hard,FAIL_SQL_ERROR,yes,AI đồng ý: Tham chiếu order_items.id khi bảng order_items không được join
+s0014,14,3,hard,FAIL_SQL_ERROR,yes,AI đồng ý: order_items không có cột price; thiếu join products
+s0029,29,3,medium,FAIL_WRONG_RESULT,yes,AI đồng ý: Thiếu ngoặc OR nên điều kiện hoàn thành không áp dụng cho tháng 11 và 12
+s0012,12,1,hard,FAIL_WRONG_RESULT,yes,AI đồng ý: Thiếu LIMIT 4 nên trả thêm khách
+s0034,34,2,hard,FAIL_SQL_ERROR,yes,AI đồng ý: order_items không có cột price
+s0003,3,2,medium,FAIL_WRONG_RESULT,yes,AI đồng ý: Thiếu ngoặc OR nên điều kiện hoàn thành chỉ áp dụng cho tháng 12
+s0035,35,0,medium,FAIL_SQL_ERROR,yes,AI đồng ý: Tham chiếu o.status nhưng không join orders

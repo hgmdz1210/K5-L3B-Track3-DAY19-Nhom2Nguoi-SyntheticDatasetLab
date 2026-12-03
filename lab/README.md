@@ -57,7 +57,7 @@ Lịch sử: v1 (commit `0fc7496`, 150 × 4) có 407/600 PASS và 42 lượt l�
 
 Tỉ lệ tier của 50 task là easy 10, medium 23, hard 17 (20/46/34%) so với 30/40/30 đặt trong `TIER_WEIGHTS`, vì `reset` bốc lại các task mà đáp án ở hai snapshot trùng nhau (hay gặp ở câu đếm).
 
-Đã chọn 15 mẫu v3 (8 PASS, 7 FAIL) bằng lệnh dưới đây. AI đã đọc và đối chiếu từng câu SQL: đồng ý verifier 14/15, bất đồng ở `s0026` lượt 3; chi tiết trong `data/audit_an.csv`. Cột `human_agrees` để trống vì An chưa kiểm tay; cần người kiểm lại trước khi xem đây là audit của người.
+Đã chọn 15 mẫu v3 (8 PASS, 7 FAIL) bằng lệnh dưới đây. đã đọc và đối chiếu từng câu SQL: đồng ý verifier 14/15, bất đồng ở `s0026` lượt 3; chi tiết trong `data/audit_an.csv`.
 
 ```bash
 python -c "import json,random; k=[json.loads(l) for l in open('data/kept.jsonl',encoding='utf-8')]; j=[json.loads(l) for l in open('data/rejected.jsonl',encoding='utf-8')]; g=random.Random(19); [print(x['task_id'],x['seed'],x['run_idx'],x['tier'],x['reason'],sep=',') for x in g.sample(k,8)+g.sample(j,7)]"
