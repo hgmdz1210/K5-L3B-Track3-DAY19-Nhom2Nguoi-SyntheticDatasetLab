@@ -1,47 +1,47 @@
 {
-  "N": 150,
+  "N": 50,
   "k": 4,
-  "total_runs": 600,
-  "pass": 390,
-  "kept_after_dedupe": 323,
-  "pass_rate": 0.65,
+  "total_runs": 200,
+  "pass": 145,
+  "kept_after_dedupe": 118,
+  "pass_rate": 0.725,
   "tasks": {
-    "at_least_one_pass": 138,
-    "both_pass_and_fail": 93,
-    "all_pass_or_all_fail": 57,
-    "all_pass": 45,
-    "all_fail": 12
+    "at_least_one_pass": 47,
+    "both_pass_and_fail": 27,
+    "all_pass_or_all_fail": 23,
+    "all_pass": 20,
+    "all_fail": 3
   },
   "fail_histogram": {
     "FAIL_NO_SQL": 0,
     "FAIL_NOT_READONLY": 0,
     "FAIL_MULTI_STATEMENT": 0,
-    "FAIL_SQL_ERROR": 68,
+    "FAIL_SQL_ERROR": 21,
     "FAIL_TIMEOUT": 0,
     "FAIL_EMPTY_OUTPUT": 0,
-    "FAIL_WRONG_RESULT": 133,
-    "FAIL_WRONG_ON_SNAPSHOT_B": 9
+    "FAIL_WRONG_RESULT": 32,
+    "FAIL_WRONG_ON_SNAPSHOT_B": 2
   },
   "by_tier": {
     "hard": {
-      "tasks": 59,
-      "runs": 236,
-      "pass": 157
+      "tasks": 17,
+      "runs": 68,
+      "pass": 43
     },
     "medium": {
-      "tasks": 65,
-      "runs": 260,
-      "pass": 146
+      "tasks": 23,
+      "runs": 92,
+      "pass": 64
     },
     "easy": {
-      "tasks": 26,
-      "runs": 104,
-      "pass": 87
+      "tasks": 10,
+      "runs": 40,
+      "pass": 38
     }
   },
   "model": "qwen3.5:4b",
   "temperature": 0.8,
-  "seconds_per_run_mean": 1.866,
-  "first_ts": "2026-12-03T16:18:34",
-  "last_ts": "2026-12-03T16:37:12"
+  "seconds_per_run_mean": 2.004,
+  "first_ts": "2026-12-03T17:23:35",
+  "last_ts": "2026-12-03T17:30:00"
 }

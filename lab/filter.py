@@ -167,7 +167,7 @@ def filter_runs(in_path: Path, out_dir: Path, verify_fn=verify) -> dict:
     _write_jsonl(out_dir / "kept.jsonl", kept)
     _write_jsonl(out_dir / "rejected.jsonl", rejected)
     (out_dir / "stats.json").write_text(
-        json.dumps(stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        json.dumps(stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     return stats
 
 

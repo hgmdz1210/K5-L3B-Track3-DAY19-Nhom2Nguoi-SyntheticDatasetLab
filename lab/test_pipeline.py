@@ -124,3 +124,21 @@ def test_fake_verifier_dedupes_on_normalized_sql(tmp_path):
     assert stats["fail_histogram"]["FAIL_NO_SQL"] == 1
     assert stats["tasks"]["both_pass_and_fail"] == 1
     assert stats["tasks"]["at_least_one_pass"] == 1
+
+
+def test_prompt_v3_keeps_diacritics_in_values():
+    prompt = build_prompt(reset(0))
+    assert "Giá trị chuỗi trong điều kiện giữ nguyên có dấu" in prompt
+    assert "viết không dấu" not in prompt
+    assert "'đồ gia dụng'" in prompt
+
+
+def test_stats_json_uses_lf_line_endings(tmp_path):
+    raw = tmp_path / "raw.jsonl"
+    generate_runs(n=1, k=1, out=raw, model_fn=_lazy, model_name="lazy")
+
+    def fake_verify(task, output):
+        return Verdict(False, "FAIL_NO_SQL", None)
+
+    filter_runs(raw, tmp_path, verify_fn=fake_verify)
+    assert b"\r\n" not in (tmp_path / "stats.json").read_bytes()
