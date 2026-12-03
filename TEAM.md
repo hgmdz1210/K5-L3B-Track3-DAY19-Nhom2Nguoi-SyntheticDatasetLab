@@ -24,7 +24,7 @@ Vai do nhóm tự chia theo hai phần của lab:
 | STT | Họ và tên | MSSV | Vai |
 | --: | --------- | ---- | --- |
 |   1 | Đoàn Sỹ Hưng | 2A202603990 | Environment + Verifier |
-|   2 | Phạm Thanh An |      | Dataset và README |
+|   2 | Phạm Thanh An | 2A202603913 | Dataset và README |
 |   3 |           |      |     |
 
 ## Cá nhân
@@ -51,7 +51,7 @@ Phần 1 (environment, verifier): `lab/env.py`, `lab/tasks.py`, `lab/verifier.py
 - Chạy lại: `python -m pytest` → 57 test, gồm lời giải tham chiếu của 200 seed đều PASS, 50 seed bị bắt khi gõ cứng hằng số, output thật `s0026` lượt 3 bị `FAIL_WRONG_ON_EDGE_CASES`, và test pipeline của An.
 - Kiểm tay 15 mẫu (8 PASS, 7 FAIL; không trùng tập của An; chọn bằng `random.Random(2603990)` trên data đã chấm lại với snapshot C): tôi tự đọc từng câu SQL, **đồng ý verifier 15/15**, chi tiết trong `data/audit_hung.csv`. Có `s0008` lượt 2 (RIGHT JOIN bỏ khách chưa có đơn) bị snapshot C bắt đúng; `s0010` lượt 2 thiếu ngoặc quanh OR nên điều kiện «hoàn thành» chỉ áp cho tháng 9. Giới hạn: 15 mẫu không có ca `FAIL_WRONG_ON_SNAPSHOT_B`.
 
-## PhamThanhAn-MSSV
+## PhamThanhAn-2A202603913
 
 ### Phần việc phụ trách
 
@@ -61,12 +61,12 @@ Phần 2 (dataset và README): `lab/model.py`, `lab/generate.py`, `lab/filter.py
 
 - Gọi `qwen3.5:4b` qua Ollama, tắt thinking bằng `reasoning_effort: none`. Sinh 150 task × 4 lượt, chấm bằng `verify`, dedupe bằng `normalize_sql`.
 - v1: 407/600 PASS, giữ 310; 42 lượt lỗi do alias `AS doanh thu`. v2: 390/600 PASS, giữ 323; prompt cấm alias có khoảng trắng nhưng gây lỗi bỏ dấu trong giá trị chuỗi. v1: commit `0fc7496`, v2: commit `a446f89`.
-- v3: sửa prompt để giữ dấu giá trị, ghi `stats.json` với LF và thêm hai test; sinh 50 task × 4 lượt, được 145/200 PASS và giữ 118. Trên cùng seed 0–49, v2 đạt 125/200 PASS.
-- AI chọn và đối chiếu 15 mẫu v3: đồng ý verifier 14/15; `s0026` lượt 3 dùng JOIN thường, bỏ khách chưa có đơn nhưng vẫn PASS. Chi tiết ở `data/audit_an.csv`; An chưa kiểm tay các mẫu này.
+- v3: sửa prompt để giữ dấu giá trị, ghi `stats.json` với LF và thêm hai test; sinh 50 task × 4 lượt, ban đầu được 145/200 PASS và giữ 118; sau bản vá snapshot C của Hưng (`f557afb`), chấm lại raw được 142/200 PASS và giữ 115, loại ba lượt JOIN sai mà không sinh lại. Trên cùng seed 0–49, v2 đạt 125/200 PASS.
+- AI chọn và đối chiếu 15 mẫu v3: trước bản vá đồng ý verifier 14/15; sau chấm lại đồng ý 15/15, vì `s0026` lượt 3 dùng JOIN thường nay bị `FAIL_WRONG_ON_EDGE_CASES`. Chi tiết ở `data/audit_an.csv`; An chưa kiểm tay các mẫu này.
 - AI coding assistant: dùng Cursor cho pipeline ban đầu; Codex thực hiện thay đổi v3, chạy model và đánh giá 15 mẫu.
 
 ### Bằng chứng
 
-- Commit `0fc7496` (pipeline và data v1), `49fe645` (sửa prompt), `a446f89` (data v2 và README); các thay đổi v3 xem trong lịch sử Git của nhánh.
-- Chạy lại: `python lab/generate.py --n 50 --k 4`, `python lab/filter.py --in data/raw.jsonl --out data`, `python -m pytest` (52 test). Chấm lại v1 hoặc v2: checkout commit tương ứng.
-- MSSV chưa điền. Hưng điền vào bảng thành viên khi nhận MSSV.
+- Commit `0fc7496` (pipeline và data v1), `49fe645` (sửa prompt), `a446f89` (data v2 và README); v3: `7e37650`; chấm lại sau snapshot C: `5cf6f02`.
+- Chạy lại: `python lab/generate.py --n 50 --k 4`, `python lab/filter.py --in data/raw.jsonl --out data`, `python -m pytest` (57 test). Chấm lại v1 hoặc v2: checkout commit tương ứng.
+- Họ tên: Phạm Thanh An; MSSV: `2A202603913` (An cung cấp và yêu cầu cập nhật).

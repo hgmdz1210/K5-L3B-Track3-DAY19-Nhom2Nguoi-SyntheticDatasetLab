@@ -20,11 +20,11 @@ python -m pytest
 
 ## 3. Verifier kiểm gì
 
-Mỗi lần chấm dựng DB in-memory mới, hai snapshot A và B (`random.Random(f"{seed}-A")`, `f"{seed}-B"`). Output rỗng ra `FAIL_EMPTY_OUTPUT`. Bỏ `<think>`, lấy khối `sql` đầu tiên, không có khối thì lấy từ dòng SQL đầu; không có SQL ra `FAIL_NO_SQL`. Câu ghi hoặc `ATTACH` ra `FAIL_NOT_READONLY` (authorizer chỉ cho SELECT/READ/FUNCTION/RECURSIVE, vì `PRAGMA query_only` không chặn ATTACH). Nhiều câu lệnh ra `FAIL_MULTI_STATEMENT`, quá 1 giây ra `FAIL_TIMEOUT`, lỗi khác ra `FAIL_SQL_ERROR`. Kết quả so với gold (số làm tròn 6 chữ số, bỏ thứ tự trừ task `ordered`): sai ở A ra `FAIL_WRONG_RESULT`, đúng A sai B ra `FAIL_WRONG_ON_SNAPSHOT_B`. Chỉ kiểm kết quả, không kiểm SQL có viết khéo hay không. Chi tiết: `lab/docs/verifier.md`.
+Mỗi lần chấm dựng DB in-memory mới. A và B là hai snapshot ngẫu nhiên tất định; C = B cộng một khách chưa có đơn ở mỗi thành phố. C chỉ dùng để chấm, không đổi prompt hay gold. Verifier bỏ thinking, lấy khối SQL đầu tiên (hoặc từ dòng SQL đầu, bỏ fence mồ côi), chặn ghi/ATTACH bằng `query_only` và authorizer, giới hạn 1 giây mỗi snapshot. So kết quả theo multiset, số làm tròn 6 chữ số; chỉ giữ thứ tự hàng khi task yêu cầu, không so tên cột. Sai ở A → `FAIL_WRONG_RESULT`; đúng A sai B → `FAIL_WRONG_ON_SNAPSHOT_B`; đúng A/B sai C → `FAIL_WRONG_ON_EDGE_CASES`. Các mã khác: `FAIL_EMPTY_OUTPUT`, `FAIL_NO_SQL`, `FAIL_NOT_READONLY`, `FAIL_MULTI_STATEMENT`, `FAIL_TIMEOUT`, `FAIL_SQL_ERROR`. Chi tiết: [verifier](docs/verifier.md).
 
 ## 4. Đã thử lừa verifier
 
-Ca do Hưng viết thành test trong `lab/tests/test_verifier.py`, chạy lại bằng `python -m pytest`. Hằng số đúng trên snapshot A bị `FAIL_WRONG_ON_SNAPSHOT_B`. Output rỗng hoặc chỉ lời giải thích bị `FAIL_EMPTY_OUTPUT` / `FAIL_NO_SQL`. `SELECT *` bị `FAIL_WRONG_RESULT`. `DELETE` và `WITH ... DELETE` bị `FAIL_NOT_READONLY`. `ATTACH` từng lọt ở bản đầu vì tạo file trên đĩa; đã vá bằng authorizer. CTE đệ quy vô hạn bị `FAIL_TIMEOUT`. SQL đúng bọc trong giải thích thì PASS. Hai khối SQL chỉ chấm khối đầu. Prompt không chứa `gold_sql` (`lab/test_pipeline.py`). Chi tiết: `lab/docs/redteam.md`.
+Test của Hưng kiểm hằng số gõ cứng (bị bắt ở B), output rỗng, chỉ giải thích, `SELECT *`, DELETE kể cả trong WITH, nhiều câu lệnh, CTE vô hạn và hai khối SQL. ATTACH từng tạo file thật ở bản đầu, đã vá bằng authorizer. SQL đúng trong fence vẫn PASS; fence mồ côi đã được xử lý. Trên dữ liệu thật v3, JOIN thay LEFT JOIN từng lọt ở `s0008` lượt 2 và `s0026` lượt 2, 3; snapshot C nay loại cả ba. Không thấy lượt PASS có LIMIT khi gold không có. Test pipeline kiểm prompt không chứa gold. Chi tiết và kết quả từng ca: [red team](docs/redteam.md).
 
 ## 5. Số liệu
 
@@ -32,13 +32,13 @@ v3: `qwen3.5:4b` (Ollama, id `d8b0f5e9760c`), temperature 0.8, `reasoning_effort
 
 | Chỉ số | v3 |
 |---|---:|
-| PASS / lượt | 145/200 (72,5%) |
-| Giữ sau dedupe | 118 |
+| PASS / lượt | 142/200 (71%) |
+| Giữ sau dedupe | 115 |
 | Task có ít nhất một PASS | 47 |
-| Task có cả PASS lẫn FAIL | 27 |
-| Task toàn PASS hoặc toàn FAIL | 23 (20 toàn PASS, 3 toàn FAIL) |
+| Task có cả PASS lẫn FAIL | 28 |
+| Task toàn PASS hoặc toàn FAIL | 22 (19 toàn PASS, 3 toàn FAIL) |
 
-Theo tier (task, PASS/lượt): easy 10, 38/40; medium 23, 64/92; hard 17, 43/68. Lý do FAIL: `FAIL_SQL_ERROR` 21, `FAIL_WRONG_RESULT` 32, `FAIL_WRONG_ON_SNAPSHOT_B` 2; các mã FAIL khác đều 0. Kiểm tra theo danh sách chuỗi không dấu trong hướng dẫn v3: 0 lượt FAIL có lỗi bỏ dấu được dò thấy; 15 lượt câu quý FAIL, không lượt nào dùng `%q`.
+Theo tier (task, PASS/lượt): easy 10, 38/40; medium 23, 61/92; hard 17, 43/68. Lý do FAIL: `FAIL_SQL_ERROR` 21, `FAIL_WRONG_RESULT` 32, `FAIL_WRONG_ON_SNAPSHOT_B` 2, `FAIL_WRONG_ON_EDGE_CASES` 3; các mã FAIL khác đều 0. Kiểm tra theo danh sách chuỗi không dấu trong hướng dẫn v3: 0 lượt FAIL có lỗi bỏ dấu được dò thấy; 15 lượt câu quý FAIL, không lượt nào dùng `%q`.
 
 ## 6. Mẫu bị loại
 
@@ -47,22 +47,24 @@ Lấy từ `data/rejected.jsonl` của v3:
 - `s0029`, lượt 3: thiếu ngoặc `AND`/`OR` nên điều kiện «hoàn thành» không áp dụng cho tháng 11 và 12, `FAIL_WRONG_RESULT`.
 - `s0012`, lượt 1: thiếu `LIMIT 4`, `FAIL_WRONG_RESULT`.
 - `s0014`, lượt 3: dùng `order_items.price` dù giá nằm ở `products`, `FAIL_SQL_ERROR`.
-- `s0035`, lượt 0: dùng `o.status` mà không join `orders`, `FAIL_SQL_ERROR`.
+- `s0026`, lượt 3: dùng JOIN thường, bỏ khách chưa có đơn; đúng A/B nhưng sai C, `FAIL_WRONG_ON_EDGE_CASES`.
 
 ## 7. Còn thiếu và giới hạn
 
-Một miền, một schema, chỉ SQLite. Verifier chỉ so kết quả trên hai snapshot nên câu sai vẫn có thể lọt: `s0026`, lượt 3 dùng `JOIN` thường, bỏ khách chưa có đơn, nhưng PASS trên cả hai snapshot. Chưa train thử.
+Một miền, một schema, chỉ SQLite. Verifier so kết quả trên A/B/C; C vá riêng ca khách chưa có đơn. Câu SQL sai vẫn có thể tình cờ đúng trên cả ba; chưa có ca biên cho sản phẩm chưa bán hoặc tháng không có đơn. Chưa train thử.
 
-Lịch sử: v1 (commit `0fc7496`, 150 × 4) có 407/600 PASS và 42 lượt lỗi do alias có khoảng trắng (`AS doanh thu`). v2 (commit `a446f89`) cấm alias có khoảng trắng, đạt 390/600 PASS; câu «alias không dấu» có tác dụng phụ là model bỏ dấu cả giá trị chuỗi (11 lượt, v1 có 2). v3 yêu cầu giữ dấu giá trị, liệt kê giá trị hợp lệ trong schema và ghi rõ tháng của quý. Trên cùng seed 0–49: v2 125/200, v3 145/200. Muốn chấm lại v1 hoặc v2 cần checkout đúng commit tương ứng.
+Lịch sử: v1 (commit `0fc7496`, 150 × 4) có 407/600 PASS và 42 lượt lỗi do alias có khoảng trắng (`AS doanh thu`). v2 (commit `a446f89`) cấm alias có khoảng trắng, đạt 390/600 PASS; câu «alias không dấu» có tác dụng phụ là model bỏ dấu cả giá trị chuỗi (11 lượt, v1 có 2). v3 yêu cầu giữ dấu giá trị, liệt kê giá trị hợp lệ trong schema và ghi rõ tháng của quý. Trên cùng seed 0–49: v2 125/200, v3 ban đầu 145/200. Sau bản vá verifier `f557afb`, chấm lại chính raw v3: 142/200 PASS, giữ 115 thay vì 118; ba lượt JOIN sai bị loại, không sinh lại. Số v2 là kết quả lịch sử với verifier cũ, không phải so sánh dưới cùng verifier mới. Muốn chấm lại v1 hoặc v2 cần checkout đúng commit tương ứng.
 
 Tỉ lệ tier của 50 task là easy 10, medium 23, hard 17 (20/46/34%) so với 30/40/30 đặt trong `TIER_WEIGHTS`, vì `reset` bốc lại các task mà đáp án ở hai snapshot trùng nhau (hay gặp ở câu đếm).
 
-Đã chọn 15 mẫu v3 (8 PASS, 7 FAIL) bằng lệnh dưới đây. đã đọc và đối chiếu từng câu SQL: đồng ý verifier 14/15, bất đồng ở `s0026` lượt 3; chi tiết trong `data/audit_an.csv`.
+Giữ nguyên 15 mẫu audit ban đầu để đối chiếu trước/sau bản vá. Ban đầu có 8 PASS/7 FAIL, AI đồng ý verifier 14/15; nay có 7 PASS/8 FAIL, AI đồng ý 15/15 vì `s0026` lượt 3 đã bị loại đúng. Cột `human_agrees` do AI điền theo yêu cầu của An; chưa phải kiểm tay độc lập của người. Chi tiết ở `data/audit_an.csv`, kết quả SQL trên A/B/C ở `data/kiem_tay_15_mau.txt`.
+
+Lệnh chọn lại đúng tập ban đầu từ dữ liệu trước bản vá (không dùng kept/rejected mới vì tập đó đã đổi):
 
 ```bash
-python -c "import json,random; k=[json.loads(l) for l in open('data/kept.jsonl',encoding='utf-8')]; j=[json.loads(l) for l in open('data/rejected.jsonl',encoding='utf-8')]; g=random.Random(19); [print(x['task_id'],x['seed'],x['run_idx'],x['tier'],x['reason'],sep=',') for x in g.sample(k,8)+g.sample(j,7)]"
+python -c "import json,random,subprocess; read=lambda p:[json.loads(l) for l in subprocess.check_output(['git','show','7e37650:'+p]).decode('utf-8').splitlines()]; g=random.Random(19); [print(x['task_id'],x['seed'],x['run_idx'],x['tier'],x['reason'],sep=',') for x in g.sample(read('data/kept.jsonl'),8)+g.sample(read('data/rejected.jsonl'),7)]"
 ```
 
 ## 8. AI coding assistant
 
-Có dùng AI coding assistant (Cursor) để viết `lab/model.py`, `lab/generate.py`, `lab/filter.py`, `lab/test_pipeline.py` và để chạy, đo qwen.
+Có dùng AI coding assistant (Cursor) để viết `lab/model.py`, `lab/generate.py`, `lab/filter.py`, `lab/test_pipeline.py` và để chạy, đo qwen. Codex hỗ trợ v3, chấm lại sau bản vá snapshot C, cập nhật tài liệu và đánh giá audit.

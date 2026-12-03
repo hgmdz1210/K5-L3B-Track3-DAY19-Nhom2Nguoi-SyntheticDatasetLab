@@ -5,7 +5,7 @@ s0040,40,3,medium,PASS,yes,AI đồng ý: Join đủ ba bảng và cộng quanti
 s0046,46,0,medium,PASS,yes,AI đồng ý: Join đủ ba bảng và cộng quantity theo danh mục cho đơn đang giao
 s0027,27,0,easy,PASS,yes,AI đồng ý: Đếm id duy nhất của khách ở Huế
 s0008,8,0,medium,PASS,yes,AI đồng ý: LEFT JOIN và COUNT(o.id) giữ khách chưa có đơn
-s0026,26,3,medium,PASS,no,AI không đồng ý: JOIN thường bỏ khách chưa có đơn; tình cờ đúng trên cả hai snapshot
+s0026,26,3,medium,FAIL_WRONG_ON_EDGE_CASES,yes,AI đồng ý: JOIN thường bỏ khách chưa có đơn; bản cũ PASS trên A/B nhưng snapshot C đã bắt được lỗi
 s0011,11,1,easy,PASS,yes,AI đồng ý: LIKE 2025-07% lọc đúng tháng và trạng thái đang giao
 s0016,16,1,hard,FAIL_SQL_ERROR,yes,AI đồng ý: Tham chiếu order_items.id khi bảng order_items không được join
 s0014,14,3,hard,FAIL_SQL_ERROR,yes,AI đồng ý: order_items không có cột price; thiếu join products

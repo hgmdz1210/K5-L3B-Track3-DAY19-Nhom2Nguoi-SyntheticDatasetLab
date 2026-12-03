@@ -2,14 +2,14 @@
   "N": 50,
   "k": 4,
   "total_runs": 200,
-  "pass": 145,
-  "kept_after_dedupe": 118,
-  "pass_rate": 0.725,
+  "pass": 142,
+  "kept_after_dedupe": 115,
+  "pass_rate": 0.71,
   "tasks": {
     "at_least_one_pass": 47,
-    "both_pass_and_fail": 27,
-    "all_pass_or_all_fail": 23,
-    "all_pass": 20,
+    "both_pass_and_fail": 28,
+    "all_pass_or_all_fail": 22,
+    "all_pass": 19,
     "all_fail": 3
   },
   "fail_histogram": {
@@ -20,7 +20,8 @@
     "FAIL_TIMEOUT": 0,
     "FAIL_EMPTY_OUTPUT": 0,
     "FAIL_WRONG_RESULT": 32,
-    "FAIL_WRONG_ON_SNAPSHOT_B": 2
+    "FAIL_WRONG_ON_SNAPSHOT_B": 2,
+    "FAIL_WRONG_ON_EDGE_CASES": 3
   },
   "by_tier": {
     "hard": {
@@ -31,7 +32,7 @@
     "medium": {
       "tasks": 23,
       "runs": 92,
-      "pass": 64
+      "pass": 61
     },
     "easy": {
       "tasks": 10,
