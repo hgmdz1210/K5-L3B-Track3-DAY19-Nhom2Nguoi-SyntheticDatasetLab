@@ -66,6 +66,6 @@ Phần 2 (dataset và README): `lab/model.py`, `lab/generate.py`, `lab/filter.py
 
 ### Bằng chứng
 
-- Commit `0fc7496` (pipeline và data v1), `8aeb777` (sửa prompt), `1eefd47` (cất v1). Data v2 và README ở commit ngay sau đó trên nhánh `PhamThanhAn`.
+- Commit `0fc7496` (pipeline và data v1), `49fe645` (sửa prompt), `17446a5` (cất v1), `a446f89` (data v2 và README).
 - Chạy lại: `python lab/filter.py --in data/raw.jsonl --out data` ra `data/stats.json`; `python -m pytest` (48 test). Chấm lại v1: `python lab/filter.py` sẽ dừng vì prompt lệch; số v1 nằm ở `data/v1/stats.json`.
 - MSSV chưa điền. Hưng điền vào bảng thành viên khi nhận MSSV.
