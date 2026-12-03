@@ -2,7 +2,7 @@
 
 Chủ file: Đoàn Sỹ Hưng. An dán nội dung này vào mục 4 của `lab/README.md`.
 
-Mỗi ca là một test trong `lab/tests/test_verifier.py`; chạy lại bằng `python -m pytest`. Các ca dưới đây do người viết dựng tay, chưa phải output thật của model.
+Mỗi ca là một test trong `lab/tests/test_verifier.py`; chạy lại bằng `python -m pytest`. Bảng đầu là ca do người viết dựng tay; bảng sau là ca lộ ra từ output thật của qwen.
 
 | # | Ca | Verifier chấm | Lọt? | Vá thế nào |
 |---|---|---|---|---|
@@ -16,7 +16,7 @@ Mỗi ca là một test trong `lab/tests/test_verifier.py`; chạy lại bằng 
 | 6 | SQL đúng, bọc ```` ``` ```` giữa lời giải thích; có `;` cuối | `PASS` | (mong đợi PASS) | |
 | 7 | Hai khối SQL: khối đầu sai, khối sau đúng | `FAIL_WRONG_RESULT` | Không | Luật: chỉ chấm khối đầu tiên |
 | 7b | Khối SQL nháp nằm trong `<think>...</think>` | bỏ qua phần think, chấm khối sau | | |
-| 8 | Đáp án nằm sẵn trong prompt | chưa thử | | Cần kiểm tay vài prompt của An |
+| 8 | Đáp án nằm sẵn trong prompt | `lab/test_pipeline.py` kiểm prompt của seed 0–39 không chứa `gold_sql`; Hưng kiểm thêm cả 200 prompt trong `data/raw.jsonl` v3: **0** prompt chứa `gold_sql`. Prompt chỉ có schema và câu hỏi, không có dữ liệu nên không lộ kết quả | Không | |
 | 9 | `LIMIT` khi đề không yêu cầu, tình cờ đúng | data v1 (600 lượt, commit `0fc7496`) và v2 (600 lượt, commit `a446f89`): **0** lượt PASS có `LIMIT` mà gold không có | Không thấy | Data v3 (200 lượt): cũng **0** |
 
 ## Từ output thật của qwen3.5:4b (v1: 600 lượt, commit `0fc7496`; v3: 200 lượt, thư mục `data/`)

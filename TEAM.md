@@ -39,16 +39,17 @@ Phần 1 (environment, verifier): `lab/env.py`, `lab/tasks.py`, `lab/verifier.py
 
 ### Đóng góp cụ thể
 
-- Environment: `reset(seed)` dựng DB SQLite in-memory 4 bảng và một câu hỏi tiếng Việt từ 9 template (3 tier). Mỗi seed có hai snapshot dữ liệu A/B; `reset` chỉ trả task có kết quả gold không rỗng và khác nhau giữa A và B.
-- Verifier: lấy khối SQL đầu tiên (bỏ `<think>`), chặn lệnh ghi bằng `query_only` + authorizer chỉ cho đọc, giới hạn 1 giây, so kết quả với gold trên cả hai snapshot. Chi tiết: `lab/docs/verifier.md`.
-- Ca đã thử lừa: `ATTACH DATABASE 'leak.db' AS z` lọt qua `PRAGMA query_only` ở bản đầu và tạo file thật trên đĩa; vá bằng `set_authorizer` chỉ cho SELECT/READ/FUNCTION/RECURSIVE, có test kiểm không tạo file. Các ca khác (hằng số gõ cứng, DELETE, CTE vô hạn, hai khối SQL): `lab/docs/redteam.md`.
+- Environment: `reset(seed)` dựng DB SQLite in-memory 4 bảng và một câu hỏi tiếng Việt từ 9 template (3 tier). Mỗi seed có hai snapshot dữ liệu A/B; `reset` chỉ trả task có kết quả gold không rỗng và khác nhau giữa A và B. v3: schema liệt kê giá trị hợp lệ của city/category/status, câu hỏi quý ghi rõ tháng (gold không đổi).
+- Verifier: lấy khối SQL đầu tiên (bỏ `<think>` và ```` ``` ```` mồ côi), chặn lệnh ghi bằng `query_only` + authorizer chỉ cho đọc, giới hạn 1 giây, so kết quả với gold trên ba snapshot: A, B, và C (= B + mỗi thành phố một khách chưa có đơn). Chi tiết: `lab/docs/verifier.md`.
+- Ca đã thử lừa: `ATTACH DATABASE 'leak.db' AS z` lọt qua `PRAGMA query_only` ở bản đầu và tạo file thật trên đĩa; vá bằng `set_authorizer` chỉ cho SELECT/READ/FUNCTION/RECURSIVE, có test kiểm không tạo file. Các ca khác (hằng số gõ cứng, DELETE, CTE vô hạn, hai khối SQL, đáp án trong prompt, LIMIT may mắn): `lab/docs/redteam.md`.
+- Từ output thật của qwen: data v1 có 6/600 lượt sai chỉ bị snapshot B bắt; ```` ``` ```` mồ côi (`s0106`) làm mất mẫu tốt, đã vá. Data v3: JOIN thường thay LEFT JOIN PASS giả 3 lượt (`s0026` lượt 2, 3; `s0008` lượt 2) vì A và B không có khách 0 đơn; thử gold đổi JOIN thì lọt 19/24 task loại này. Vá bằng snapshot C và mã `FAIL_WRONG_ON_EDGE_CASES`; chấm lại v3: PASS 145 → 142, giữ 118 → 115.
 - AI coding assistant: dùng Claude Code để viết code, test và tài liệu; tôi đã đọc lại và giải thích được verifier kiểm gì.
 
 ### Bằng chứng
 
-- Commit `f88edfb` (environment + verifier + test), `61508de` (khung thư mục).
-- Chạy lại: `python -m pytest` → 39 test, gồm lời giải tham chiếu của 200 seed đều PASS và 50 seed bị bắt khi gõ cứng hằng số.
-- Chưa chạy: ca lừa 8–9 (cần output thật của model), chấm trên output thật của qwen.
+- Commit `61508de` (khung thư mục), `f88edfb` (environment + verifier + test), `cdc2e6a` (bỏ ```` ``` ```` mồ côi, kết quả red-team trên data v1), `16ccdb3` (đổi chữ template v3), `f557afb` (snapshot C).
+- Chạy lại: `python -m pytest` → 57 test, gồm lời giải tham chiếu của 200 seed đều PASS, 50 seed bị bắt khi gõ cứng hằng số, output thật `s0026` lượt 3 bị `FAIL_WRONG_ON_EDGE_CASES`, và test pipeline của An.
+- Chưa làm: kiểm tay 15 mẫu (`data/audit_hung.csv`), làm sau khi An chạy lại `filter.py` với verifier mới.
 
 ## PhamThanhAn-MSSV
 
