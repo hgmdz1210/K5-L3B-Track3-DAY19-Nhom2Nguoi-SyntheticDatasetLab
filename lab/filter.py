@@ -160,6 +160,7 @@ def filter_runs(in_path: Path, out_dir: Path, verify_fn=verify) -> dict:
             "all_fail": all_fail,
         },
         "fail_histogram": histogram,
+        "filter_rejection_histogram": {**histogram, "DUPLICATE_SQL": len(duplicates)},
         "by_tier": by_tier,
         "model": models[0] if len(models) == 1 else models,
         "temperature": temps[0] if len(temps) == 1 else temps,

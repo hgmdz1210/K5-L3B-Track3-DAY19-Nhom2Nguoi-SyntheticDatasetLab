@@ -43,6 +43,24 @@ v3: `qwen3.5:4b` (Ollama, id `d8b0f5e9760c`), temperature 0.8, `reasoning_effort
 
 Theo tier (task, PASS/lượt): easy 10, 38/40; medium 23, 61/92; hard 17, 43/68. Lý do FAIL: `FAIL_SQL_ERROR` 21, `FAIL_WRONG_RESULT` 32, `FAIL_WRONG_ON_SNAPSHOT_B` 2, `FAIL_WRONG_ON_EDGE_CASES` 3; các mã FAIL khác đều 0. Kiểm tra theo danh sách chuỗi không dấu trong hướng dẫn v3: 0 lượt FAIL có lỗi bỏ dấu được dò thấy; 15 lượt câu quý FAIL, không lượt nào dùng `%q`.
 
+Thống kê tất cả lý do loại (`filter_rejection_histogram` trong `stats.json`):
+
+| Lý do | Ý nghĩa | Lượt |
+|---|---|---:|
+| `FAIL_NO_SQL` | Không trích được SQL | 0 |
+| `FAIL_NOT_READONLY` | Lệnh không được phép | 0 |
+| `FAIL_MULTI_STATEMENT` | Nhiều câu lệnh | 0 |
+| `FAIL_SQL_ERROR` | SQL lỗi khi thực thi | 21 |
+| `FAIL_TIMEOUT` | Vượt thời gian thực thi | 0 |
+| `FAIL_EMPTY_OUTPUT` | Output rỗng | 0 |
+| `FAIL_WRONG_RESULT` | Sai kết quả trên A | 32 |
+| `FAIL_WRONG_ON_SNAPSHOT_B` | Đúng A, sai B | 2 |
+| `FAIL_WRONG_ON_EDGE_CASES` | Đúng A/B, sai C | 3 |
+| `DUPLICATE_SQL` | PASS nhưng trùng SQL đã chuẩn hóa trong cùng task | 27 |
+| **Tổng bị loại** | | **85** |
+
+Các dòng FAIL được lưu trong `data/rejected.jsonl`; các lượt trùng nằm trong `data/duplicates.jsonl`. Như vậy 115 giữ + 85 loại = 200 lượt.
+
 ## 6. Mẫu bị loại
 
 Lấy từ `data/rejected.jsonl` của v3:

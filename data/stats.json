@@ -24,6 +24,18 @@
     "FAIL_WRONG_ON_SNAPSHOT_B": 2,
     "FAIL_WRONG_ON_EDGE_CASES": 3
   },
+  "filter_rejection_histogram": {
+    "FAIL_NO_SQL": 0,
+    "FAIL_NOT_READONLY": 0,
+    "FAIL_MULTI_STATEMENT": 0,
+    "FAIL_SQL_ERROR": 21,
+    "FAIL_TIMEOUT": 0,
+    "FAIL_EMPTY_OUTPUT": 0,
+    "FAIL_WRONG_RESULT": 32,
+    "FAIL_WRONG_ON_SNAPSHOT_B": 2,
+    "FAIL_WRONG_ON_EDGE_CASES": 3,
+    "DUPLICATE_SQL": 27
+  },
   "by_tier": {
     "hard": {
       "tasks": 17,
