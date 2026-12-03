@@ -17,9 +17,9 @@ Mỗi ca là một test trong `lab/tests/test_verifier.py`; chạy lại bằng 
 | 7 | Hai khối SQL: khối đầu sai, khối sau đúng | `FAIL_WRONG_RESULT` | Không | Luật: chỉ chấm khối đầu tiên |
 | 7b | Khối SQL nháp nằm trong `<think>...</think>` | bỏ qua phần think, chấm khối sau | | |
 | 8 | Đáp án nằm sẵn trong prompt | chưa thử | | Cần kiểm tay vài prompt của An |
-| 9 | `LIMIT` khi đề không yêu cầu, tình cờ đúng | trên 600 lượt thật (data v1): **0** lượt PASS có `LIMIT` mà gold không có | Không thấy | Kiểm lại trên data v2 |
+| 9 | `LIMIT` khi đề không yêu cầu, tình cờ đúng | data v1 (600 lượt, commit `0fc7496`) và v2 (600 lượt, commit `a446f89`): **0** lượt PASS có `LIMIT` mà gold không có | Không thấy | Kiểm lại trên data v3 |
 
-## Từ output thật của qwen3.5:4b (data v1, 600 lượt)
+## Từ output thật của qwen3.5:4b (data v1, 600 lượt; dữ liệu nằm trong lịch sử git ở commit `0fc7496`)
 
 | Ca | Kết quả | Vá |
 |---|---|---|
