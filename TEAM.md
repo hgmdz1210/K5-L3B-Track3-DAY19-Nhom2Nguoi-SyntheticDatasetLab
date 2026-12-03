@@ -49,7 +49,7 @@ Phần 1 (environment, verifier): `lab/env.py`, `lab/tasks.py`, `lab/verifier.py
 
 - Commit `61508de` (khung thư mục), `f88edfb` (environment + verifier + test), `cdc2e6a` (bỏ ```` ``` ```` mồ côi, kết quả red-team trên data v1), `16ccdb3` (đổi chữ template v3), `f557afb` (snapshot C).
 - Chạy lại: `python -m pytest` → 57 test, gồm lời giải tham chiếu của 200 seed đều PASS, 50 seed bị bắt khi gõ cứng hằng số, output thật `s0026` lượt 3 bị `FAIL_WRONG_ON_EDGE_CASES`, và test pipeline của An.
-- Chưa làm: kiểm tay 15 mẫu (`data/audit_hung.csv`), làm sau khi An chạy lại `filter.py` với verifier mới.
+- Kiểm tay 15 mẫu (8 PASS, 7 FAIL; không trùng tập của An; chọn bằng `random.Random(2603990)` trên data đã chấm lại với snapshot C): tôi tự đọc từng câu SQL, **đồng ý verifier 15/15**, chi tiết trong `data/audit_hung.csv`. Có `s0008` lượt 2 (RIGHT JOIN bỏ khách chưa có đơn) bị snapshot C bắt đúng; `s0010` lượt 2 thiếu ngoặc quanh OR nên điều kiện «hoàn thành» chỉ áp cho tháng 9. Giới hạn: 15 mẫu không có ca `FAIL_WRONG_ON_SNAPSHOT_B`.
 
 ## PhamThanhAn-MSSV
 

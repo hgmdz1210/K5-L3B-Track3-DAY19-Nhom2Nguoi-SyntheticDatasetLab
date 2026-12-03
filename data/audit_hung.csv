@@ -1,0 +1,16 @@
+task_id,seed,run_idx,tier,verifier_reason,human_agrees,note
+s0035,35,1,medium,PASS,yes,Đồng ý: Join đủ ba bảng; lọc đúng trạng thái đang giao và cộng quantity theo category
+s0043,43,0,easy,PASS,yes,Đồng ý: COUNT(DISTINCT c.id) tương đương COUNT(*) vì id là khoá chính và lọc đúng Huế
+s0048,48,0,easy,PASS,yes,Đồng ý: Truy vấn giống lời giải tham chiếu; đếm đúng khách ở Hồ Chí Minh
+s0016,16,0,hard,PASS,yes,Đồng ý: Join customers với orders; lọc hoàn thành và GROUP BY c.id HAVING COUNT(*) >= 2
+s0017,17,0,hard,PASS,yes,Đồng ý: Lọc đúng đồ uống và so sánh price với giá trung bình danh mục đó (alias có dấu nhưng hợp lệ trong SQLite)
+s0033,33,2,medium,PASS,yes,Đồng ý: Join đủ ba bảng; lọc đúng hoàn thành và cộng quantity theo category
+s0009,9,2,hard,PASS,yes,Đồng ý: Join đúng và GROUP BY customers.id HAVING COUNT(*) >= 2 với đơn hoàn thành
+s0007,7,0,hard,PASS,yes,Đồng ý: Lọc đúng gia vị và so sánh price với AVG(price) của chính danh mục gia vị
+s0008,8,2,medium,FAIL_WRONG_ON_EDGE_CASES,yes,Đồng ý: Dùng RIGHT JOIN orders nên bỏ sót khách chưa có đơn; lộ lỗi ở snapshot C
+s0049,49,0,medium,FAIL_WRONG_RESULT,yes,Đồng ý: Chỉ lọc năm 2025 mà thiếu điều kiện quý 4 (tháng 10; 11; 12)
+s0049,49,2,medium,FAIL_SQL_ERROR,yes,Đồng ý: Dùng i.price và o.quantity không tồn tại; thiếu join bảng products
+s0014,14,2,hard,FAIL_WRONG_RESULT,yes,Đồng ý: Thiếu LIMIT 3 và tie-break sắp theo tên (t1) thay vì id khách hàng
+s0030,30,0,medium,FAIL_SQL_ERROR,yes,Đồng ý: Chọn và group theo category nhưng không join bảng products
+s0010,10,2,medium,FAIL_WRONG_RESULT,yes,Đồng ý: Thiếu ngoặc quanh các điều kiện OR nên status hoàn thành chỉ lọc cho tháng 9
+s0024,24,1,hard,FAIL_WRONG_RESULT,yes,Đồng ý: Thiếu WHERE lọc riêng danh mục đồ uống nên trả về sản phẩm của mọi danh mục
