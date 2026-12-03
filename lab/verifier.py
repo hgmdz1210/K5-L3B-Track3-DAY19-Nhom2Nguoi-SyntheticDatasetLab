@@ -41,6 +41,7 @@ TIME_LIMIT_S = 1.0  # cho mỗi snapshot
 _THINK_PAIR = re.compile(r"<think>.*?</think>", re.S | re.I)
 _THINK_OPEN = re.compile(r"<think>.*", re.S | re.I)  # bị cắt giữa chừng, không có </think>
 _FENCE = re.compile(r"```[ \t]*(?:sqlite|sql)?[ \t]*\n?(.*?)```", re.S | re.I)
+_STRAY_FENCE = re.compile(r"```[ \t]*(?:sqlite|sql)?", re.I)
 _SQL_LINE = re.compile(
     r"^[ \t]*(SELECT|WITH|INSERT|UPDATE|DELETE|REPLACE|DROP|CREATE|ALTER|ATTACH|DETACH|PRAGMA|VACUUM)\b",
     re.I | re.M)
@@ -73,6 +74,7 @@ def extract_sql(model_output: str) -> str | None:
     else:
         line = _SQL_LINE.search(text)
         sql = text[line.start():] if line else ""
+        sql = _STRAY_FENCE.sub("", sql)  # ``` mồ côi (không có cặp), ví dụ chỉ có ``` đóng
     sql = sql.strip()
     return sql or None
 

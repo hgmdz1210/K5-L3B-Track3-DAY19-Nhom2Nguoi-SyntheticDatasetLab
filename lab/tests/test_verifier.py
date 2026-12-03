@@ -129,6 +129,21 @@ def test_only_first_sql_block_counts():  # ca #7
     assert verify(t, gold_first).reason == "PASS"
 
 
+def test_stray_closing_fence_is_not_part_of_sql():
+    """Output thật của qwen (s0106 run 0, data v1): không có ``` mở, chỉ có ``` đóng."""
+    out = ("SELECT c.name, COUNT(o.id) AS number_of_orders\nFROM customers c\n"
+           "LEFT JOIN orders o ON c.id = o.customer_id\n"
+           "WHERE c.city = 'Khanh Thơ' OR c.city = 'Can Tho';\n```")
+    v = verify(env.reset(106), out)
+    assert "```" not in v.extracted_sql
+    assert v.reason == "FAIL_WRONG_RESULT"
+
+
+def test_gold_with_stray_closing_fence_passes():
+    t = env.reset(4)
+    assert verify(t, f"{t.gold_sql}\n```").reason == "PASS"
+
+
 def test_think_block_is_ignored():
     t = env.reset(0)
     out = "<think>\nnháp:\n" + fenced("SELECT * FROM orders") + "\n</think>\n" + fenced(t.gold_sql)
