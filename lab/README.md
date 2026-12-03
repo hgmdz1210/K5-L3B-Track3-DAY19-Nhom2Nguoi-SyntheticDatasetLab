@@ -86,6 +86,12 @@ Lệnh chọn lại đúng tập ban đầu từ dữ liệu trước bản vá 
 python -c "import json,random,subprocess; read=lambda p:[json.loads(l) for l in subprocess.check_output(['git','show','7e37650:'+p]).decode('utf-8').splitlines()]; g=random.Random(19); [print(x['task_id'],x['seed'],x['run_idx'],x['tier'],x['reason'],sep=',') for x in g.sample(read('data/kept.jsonl'),8)+g.sample(read('data/rejected.jsonl'),7)]"
 ```
 
+**Audit tay của Hưng:** 15 mẫu khác (8 PASS, 7 FAIL, không trùng tập trên) chọn trên data đã chấm lại với snapshot C. Hưng tự đọc từng câu SQL: **đồng ý verifier 15/15**; chi tiết trong `data/audit_hung.csv`. Trong đó `s0008` lượt 2 (RIGHT JOIN bỏ khách chưa có đơn) bị snapshot C bắt đúng. Giới hạn: 15 mẫu không có ca `FAIL_WRONG_ON_SNAPSHOT_B`. Lệnh chọn lại đúng 15 mẫu:
+
+```bash
+python -c "import csv,json,random; L=lambda p:[json.loads(l) for l in open(p,encoding='utf-8')]; a={(r['task_id'],int(r['run_idx'])) for r in csv.DictReader(open('data/audit_an.csv',encoding='utf-8'))}; f=lambda rs:[r for r in rs if (r['task_id'],int(r['run_idx'])) not in a]; g=random.Random(2603990); [print(x['task_id'],x['seed'],x['run_idx'],sep=',') for x in g.sample(f(L('data/kept.jsonl')),8)+g.sample(f(L('data/rejected.jsonl')),7)]"
+```
+
 ## 8. AI coding assistant
 
 Có dùng AI coding assistant (Cursor) để viết `lab/model.py`, `lab/generate.py`, `lab/filter.py`, `lab/test_pipeline.py` và để chạy, đo qwen. Codex hỗ trợ v3, chấm lại sau bản vá snapshot C, cập nhật tài liệu và đánh giá audit.
