@@ -54,6 +54,4 @@ Phần 1 (environment, verifier): `lab/env.py`, `lab/tasks.py`, `lab/verifier.py
 
 ### Phần việc phụ trách
 
-### Đóng góp cụ thể
 
-### Bằng chứng
