@@ -27,7 +27,7 @@ Không cộng điểm cho dataset lớn. Một dataset vài trăm lượt đếm
 
 | | **A · Hưng** | **B · An** |
 |---|---|---|
-| File sở hữu (chỉ người này sửa) | `lab/env.py`, `lab/tasks.py`, `lab/verifier.py` (kèm `normalize_sql`), `lab/tests/`, `lab/docs/verifier.md`, `lab/docs/redteam.md`, `data/audit_hung.csv` | `lab/model.py`, `lab/generate.py`, `lab/filter.py`, `lab/README.md`, **mọi file trong `data/`** trừ `audit_hung.csv` |
+| File sở hữu (chỉ người này sửa) | `lab/env.py`, `lab/tasks.py`, `lab/verifier.py` (kèm `normalize_sql`), `lab/tests/`, `lab/docs/verifier.md`, `lab/docs/redteam.md`, `data/audit_hung.csv`, `pytest.ini`, `.gitignore` | `lab/model.py`, `lab/generate.py`, `lab/filter.py`, `lab/README.md`, `requirements.txt`, **mọi file trong `data/`** trừ `audit_hung.csv` |
 | Việc chính | sinh DB + task theo seed, `step`, `verify`, lời giải tham chiếu, red team, khung TEAM.md, kiểm "clone sạch" | gọi qwen, sinh nhiều lượt, lọc, dedupe, thống kê, chọn mẫu bị loại, ráp README |
 | Đưa cho người kia | `reset / step / verify / normalize_sql` (hợp đồng bên dưới); hai đoạn tài liệu để An dán vào README | `raw.jsonl` (qua git) để Hưng thấy output thật của model; kết quả pilot (p, giây/lượt) |
 | Hưng **không** cần | chạy model thật (dùng "model lười" giả để test) | viết verifier (dùng verifier giả cho tới khi Hưng push) |

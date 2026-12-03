@@ -1,3 +1,6 @@
 .DS_Store
 __pycache__/
 .env
+.pytest_cache/
+# Hưng chạy filter.py --out out_local để kiểm số, không commit
+out_local/
