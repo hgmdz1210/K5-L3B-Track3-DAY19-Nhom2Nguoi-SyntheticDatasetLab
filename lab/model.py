@@ -70,6 +70,8 @@ def build_prompt(task: Task) -> str:
         "- Không INSERT, UPDATE, DELETE, DROP, PRAGMA, ATTACH.\n"
         "- Không viết nhiều câu lệnh. Không viết khối SQL thứ hai.\n"
         "- Chỉ dùng bảng và cột có trong schema. Giá sản phẩm là nghìn đồng.\n"
+        "- Tên cột (alias) viết không dấu, không khoảng trắng (ví dụ doanh_thu), hoặc không đặt alias. "
+        "Thứ tự cột đúng như câu hỏi.\n"
         f"{order_rule}"
         "Schema:\n"
         f"{task.schema_sql}\n"
@@ -125,14 +127,7 @@ def complete(prompt: str, *, temperature: float, seed: int, run_idx: int) -> str
     # reasoning_effort=none tắt hẳn. Đo trên qwen3.5:4b: 77s còn reasoning, 0.5s khi none.
     if not think:
         payload["reasoning_effort"] = "none"
-    try:
-        body = _post(url, payload, float(cfg["timeout_s"]))
-    except RuntimeError as e:
-        # Một số bản Ollama từ chối trường think/seed/reasoning_effort trên API OpenAI.
-        if "HTTP 400" not in str(e):
-            raise
-        payload.pop("think", None)
-        payload.pop("seed", None)
-        payload.pop("reasoning_effort", None)
-        body = _post(url, payload, float(cfg["timeout_s"]))
+    # Không fallback khi HTTP 400: bỏ seed/think/reasoning_effort rồi gọi lại sẽ làm
+    # lượt đó không tái lập được và có thể bật lại thinking, mà raw.jsonl không ghi điều đó.
+    body = _post(url, payload, float(cfg["timeout_s"]))
     return strip_thinking(_content(body))
