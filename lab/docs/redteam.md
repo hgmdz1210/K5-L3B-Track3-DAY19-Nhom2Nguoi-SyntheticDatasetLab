@@ -17,6 +17,12 @@ Mỗi ca là một test trong `lab/tests/test_verifier.py`; chạy lại bằng 
 | 7 | Hai khối SQL: khối đầu sai, khối sau đúng | `FAIL_WRONG_RESULT` | Không | Luật: chỉ chấm khối đầu tiên |
 | 7b | Khối SQL nháp nằm trong `<think>...</think>` | bỏ qua phần think, chấm khối sau | | |
 | 8 | Đáp án nằm sẵn trong prompt | chưa thử | | Cần kiểm tay vài prompt của An |
-| 9 | `LIMIT` khi đề không yêu cầu, tình cờ đúng | chưa thử | | Cần output thật của model |
+| 9 | `LIMIT` khi đề không yêu cầu, tình cờ đúng | trên 600 lượt thật (data v1): **0** lượt PASS có `LIMIT` mà gold không có | Không thấy | Kiểm lại trên data v2 |
 
-Ca 8–9 và các ca lấy từ output thật của qwen sẽ thêm sau pilot (T+45–60).
+## Từ output thật của qwen3.5:4b (data v1, 600 lượt)
+
+| Ca | Kết quả | Vá |
+|---|---|---|
+| SQL sai nhưng đúng ở snapshot A (ví dụ `s0011`: join thừa `order_items` khi đếm đơn) | **6/600** lượt bị `FAIL_WRONG_ON_SNAPSHOT_B`. Nếu chỉ có một snapshot, 6 câu sai này đã thành PASS | Thiết kế sẵn: hai snapshot |
+| ```` ``` ```` đóng mồ côi, không có ```` ``` ```` mở (`s0106` run 0) | Bản đầu để ```` ``` ```` dính vào SQL → `FAIL_MULTI_STATEMENT` (sai nhãn). Thử thêm: gold + ```` ``` ```` mồ côi cũng bị `FAIL_SQL_ERROR`, tức **mất mẫu tốt** | Bỏ ```` ``` ```` mồ côi khi trích SQL; có test bằng đúng output của `s0106`. Chấm lại v1: PASS vẫn 407, `s0106` chuyển thành `FAIL_WRONG_RESULT` |
+| Alias có khoảng trắng `AS doanh thu` | 41 lượt `FAIL_SQL_ERROR`, template doanh thu chỉ PASS 9/92 | Verifier chấm đúng (SQLite báo lỗi cú pháp); nguyên nhân ở prompt v1, An sửa prompt ở v2 |

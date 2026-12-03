@@ -9,7 +9,7 @@ Chủ file: Đoàn Sỹ Hưng. An dán nội dung này vào mục 3 của `lab/R
 **Verifier** (`lab/verifier.py`), theo thứ tự:
 
 1. Output rỗng → `FAIL_EMPTY_OUTPUT`.
-2. Bỏ `<think>...</think>`; lấy khối ```` ```sql ```` **đầu tiên**; không có khối thì lấy từ dòng đầu tiên bắt đầu bằng từ khoá SQL tới hết. Không có gì → `FAIL_NO_SQL`.
+2. Bỏ `<think>...</think>`; lấy khối ```` ```sql ```` **đầu tiên**; không có khối thì lấy từ dòng đầu tiên bắt đầu bằng từ khoá SQL tới hết và bỏ các dấu ```` ``` ```` mồ côi. Không có gì → `FAIL_NO_SQL`.
 3. Bắt đầu bằng từ khoá ghi (`DELETE`, `ATTACH`, `PRAGMA`, ...) → `FAIL_NOT_READONLY`.
 4. Chạy trên DB mới mỗi lần, có `PRAGMA query_only`, **authorizer chỉ cho SELECT/READ/FUNCTION/RECURSIVE**, giới hạn 1 giây mỗi snapshot. Nhiều câu lệnh → `FAIL_MULTI_STATEMENT`; ghi hoặc ATTACH → `FAIL_NOT_READONLY`; quá giờ → `FAIL_TIMEOUT`; mọi lỗi khác, kể cả exception lạ → `FAIL_SQL_ERROR`.
 5. So kết quả với gold: số làm tròn 6 chữ số (int và float coi như nhau), bỏ qua thứ tự hàng trừ task `ordered`, **không** so tên cột. Sai ở A → `FAIL_WRONG_RESULT`; đúng ở A mà sai ở B → `FAIL_WRONG_ON_SNAPSHOT_B`.
@@ -22,4 +22,4 @@ Chủ file: Đoàn Sỹ Hưng. An dán nội dung này vào mục 3 của `lab/R
 - `SELECT * FROM pragma_table_info(...)` bị chặn và ghi `FAIL_NOT_READONLY` dù chỉ đọc (authorizer chặn mọi PRAGMA). Không task nào cần nó.
 - Hai snapshot chỉ bắt được hằng số gõ cứng nếu kết quả ở A và B khác nhau; điều này được `reset` bảo đảm, nhưng một câu SQL sai mà tình cờ đúng ở cả hai snapshot vẫn lọt.
 
-Chạy lại toàn bộ test: `python -m pytest` (39 test, gồm lời giải tham chiếu của 200 seed).
+Chạy lại toàn bộ test: `python -m pytest` (gồm lời giải tham chiếu của 200 seed và test pipeline của An trong `lab/test_pipeline.py`).
