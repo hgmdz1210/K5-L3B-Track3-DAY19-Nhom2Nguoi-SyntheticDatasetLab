@@ -3,6 +3,7 @@
 Chủ file: Đoàn Sỹ Hưng. Đóng băng khi An sinh dữ liệu (plan.md, quy tắc 9).
 v3 mở đóng băng một lần, chỉ đổi chữ (comment schema liệt kê giá trị; câu hỏi quý ghi rõ tháng).
 Cách bốc ngẫu nhiên, tham số, gold_sql và dữ liệu DB không đổi so với v2.
+Sau v3 thêm snapshot "C" chỉ để chấm (B + ca biên); prompt, gold_sql, snapshot A/B giữ nguyên.
 Sinh ngẫu nhiên bằng random.Random(f"{seed}-A") / random.Random(f"{seed}-B"); không dùng hash().
 """
 from __future__ import annotations
@@ -58,8 +59,12 @@ TIER_WEIGHTS = {"easy": 0.3, "medium": 0.4, "hard": 0.3}
 
 
 def build_db(seed: int, snapshot: str) -> sqlite3.Connection:
-    """DB in-memory mới, tất định theo (seed, snapshot). snapshot là "A" hoặc "B"."""
-    rng = random.Random(f"{seed}-{snapshot}")
+    """DB in-memory mới, tất định theo (seed, snapshot).
+
+    "A", "B": hai bộ dữ liệu ngẫu nhiên khác nhau, cùng schema.
+    "C": dữ liệu của B cộng ca biên (_add_edge_cases). Không ảnh hưởng prompt hay gold_sql.
+    """
+    rng = random.Random(f"{seed}-{'B' if snapshot == 'C' else snapshot}")
     conn = sqlite3.connect(":memory:")
     conn.executescript(SCHEMA_SQL)
 
@@ -83,8 +88,18 @@ def build_db(seed: int, snapshot: str) -> sqlite3.Connection:
             item_id += 1
             conn.execute("INSERT INTO order_items VALUES (?, ?, ?, ?)",
                          (item_id, oid, pid, rng.randint(1, 5)))
+    if snapshot == "C":
+        _add_edge_cases(conn, n_customers)
     conn.commit()
     return conn
+
+
+def _add_edge_cases(conn: sqlite3.Connection, n_customers: int) -> None:
+    """Ca biên mà A và B có thể không có. Tìm ra từ data v3: s0026 dùng JOIN thường
+    (bỏ khách chưa có đơn) vẫn PASS vì cả hai snapshot không có khách 0 đơn."""
+    for i, city in enumerate(CITIES, start=1):
+        conn.execute("INSERT INTO customers VALUES (?, ?, ?)",
+                     (n_customers + i, f"Khách chưa mua {i}", city))
 
 
 # Mỗi template: rng -> (question, gold_sql, ordered). gold_sql không có dấu ; cuối.

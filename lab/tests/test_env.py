@@ -41,6 +41,21 @@ def test_snapshot_data_is_deterministic():
     assert a1 != b
 
 
+def test_edge_snapshot_has_a_customer_without_orders_in_every_city():
+    conn = tasks.build_db(26, "C")
+    rows = conn.execute(
+        "SELECT c.city FROM customers c LEFT JOIN orders o ON o.customer_id = c.id "
+        "WHERE o.id IS NULL GROUP BY c.city").fetchall()
+    assert {r[0] for r in rows} == set(tasks.CITIES)
+
+
+def test_edge_snapshot_keeps_snapshot_b_data():
+    b = tasks.build_db(26, "B")
+    c = tasks.build_db(26, "C")
+    for table in ("orders", "order_items", "products"):
+        assert b.execute(f"SELECT * FROM {table}").fetchall() == c.execute(f"SELECT * FROM {table}").fetchall()
+
+
 def test_reset_is_the_same_in_another_process():
     """Bắt lỗi dùng hash(): máy An và máy Hưng phải ra cùng task."""
     code = "import env; t = env.reset(3); print(t.question); print(env.run_gold(t, 'B'))"

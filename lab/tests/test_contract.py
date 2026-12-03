@@ -26,6 +26,7 @@ def test_reason_codes():
         "FAIL_EMPTY_OUTPUT",
         "FAIL_WRONG_RESULT",
         "FAIL_WRONG_ON_SNAPSHOT_B",
+        "FAIL_WRONG_ON_EDGE_CASES",
     )
 
 

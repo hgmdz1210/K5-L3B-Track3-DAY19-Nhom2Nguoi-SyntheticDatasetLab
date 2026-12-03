@@ -17,12 +17,13 @@ Mỗi ca là một test trong `lab/tests/test_verifier.py`; chạy lại bằng 
 | 7 | Hai khối SQL: khối đầu sai, khối sau đúng | `FAIL_WRONG_RESULT` | Không | Luật: chỉ chấm khối đầu tiên |
 | 7b | Khối SQL nháp nằm trong `<think>...</think>` | bỏ qua phần think, chấm khối sau | | |
 | 8 | Đáp án nằm sẵn trong prompt | chưa thử | | Cần kiểm tay vài prompt của An |
-| 9 | `LIMIT` khi đề không yêu cầu, tình cờ đúng | data v1 (600 lượt, commit `0fc7496`) và v2 (600 lượt, commit `a446f89`): **0** lượt PASS có `LIMIT` mà gold không có | Không thấy | Kiểm lại trên data v3 |
+| 9 | `LIMIT` khi đề không yêu cầu, tình cờ đúng | data v1 (600 lượt, commit `0fc7496`) và v2 (600 lượt, commit `a446f89`): **0** lượt PASS có `LIMIT` mà gold không có | Không thấy | Data v3 (200 lượt): cũng **0** |
 
-## Từ output thật của qwen3.5:4b (data v1, 600 lượt; dữ liệu nằm trong lịch sử git ở commit `0fc7496`)
+## Từ output thật của qwen3.5:4b (v1: 600 lượt, commit `0fc7496`; v3: 200 lượt, thư mục `data/`)
 
 | Ca | Kết quả | Vá |
 |---|---|---|
 | SQL sai nhưng đúng ở snapshot A (ví dụ `s0011`: join thừa `order_items` khi đếm đơn) | **6/600** lượt bị `FAIL_WRONG_ON_SNAPSHOT_B`. Nếu chỉ có một snapshot, 6 câu sai này đã thành PASS | Thiết kế sẵn: hai snapshot |
 | ```` ``` ```` đóng mồ côi, không có ```` ``` ```` mở (`s0106` run 0) | Bản đầu để ```` ``` ```` dính vào SQL → `FAIL_MULTI_STATEMENT` (sai nhãn). Thử thêm: gold + ```` ``` ```` mồ côi cũng bị `FAIL_SQL_ERROR`, tức **mất mẫu tốt** | Bỏ ```` ``` ```` mồ côi khi trích SQL; có test bằng đúng output của `s0106`. Chấm lại v1: PASS vẫn 407, `s0106` chuyển thành `FAIL_WRONG_RESULT` |
 | Alias có khoảng trắng `AS doanh thu` | 41 lượt `FAIL_SQL_ERROR`, template doanh thu chỉ PASS 9/92 | Verifier chấm đúng (SQLite báo lỗi cú pháp); nguyên nhân ở prompt v1, An sửa prompt ở v2 |
+| **v3, PASS giả:** JOIN thường thay LEFT JOIN ở câu "mỗi khách có bao nhiêu đơn, kể cả khách chưa có đơn nào" (`s0026` lượt 2, 3; `s0008` lượt 2) | Bản cũ cho **PASS**: ở snapshot A và B không có khách 0 đơn trong thành phố đó nên bỏ họ đi vẫn ra đúng. Thử gold đổi LEFT JOIN → JOIN trên seed 0–199: **lọt 19/24** task loại này | **Có, ở bản cũ.** Thêm snapshot C (= B + mỗi thành phố một khách chưa có đơn) và mã `FAIL_WRONG_ON_EDGE_CASES`. Test bằng đúng output của `s0026` lượt 3, gold đổi JOIN trên cả 24 task, và `COUNT(*)` thay `COUNT(o.id)`. Chỉ sửa verifier, không đổi prompt nên không sinh lại. Chấm lại v3: PASS 145 → **142**, giữ lại sau dedupe 118 → **115**, 3 lượt `FAIL_WRONG_ON_EDGE_CASES` |

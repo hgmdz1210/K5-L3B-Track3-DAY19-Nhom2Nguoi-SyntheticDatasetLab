@@ -144,6 +144,34 @@ def test_gold_with_stray_closing_fence_passes():
     assert verify(t, f"{t.gold_sql}\n```").reason == "PASS"
 
 
+S0026_RUN3 = ("SELECT c.name, COUNT(o.id) AS s_dot FROM customers c JOIN orders o ON c.id = o.customer_id "
+              "WHERE c.city = 'Hồ Chí Minh' GROUP BY c.id;")
+
+
+def test_inner_join_dropping_zero_order_customers_fails():
+    """Output thật của qwen (s0026 lượt 3, data v3): JOIN thường bỏ khách chưa có đơn.
+    Bản cũ cho PASS vì cả hai snapshot đều không có khách 0 đơn ở Hồ Chí Minh."""
+    v = verify(env.reset(26), S0026_RUN3)
+    assert v.reason == "FAIL_WRONG_ON_EDGE_CASES"
+
+
+def test_inner_join_variant_fails_on_every_zero_order_task():
+    checked = 0
+    for s in SEEDS:
+        t = env.reset(s)
+        if "chưa có đơn nào" in t.question:
+            inner = t.gold_sql.replace("LEFT JOIN", "JOIN")
+            assert not verify(t, fenced(inner)).passed, f"seed {s}"
+            checked += 1
+    assert checked > 0
+
+
+def test_count_star_with_left_join_fails_on_zero_order_task():
+    """COUNT(*) đếm 1 cho khách không có đơn; chỉ lộ ra khi có khách 0 đơn."""
+    t = next(env.reset(s) for s in SEEDS if "chưa có đơn nào" in env.reset(s).question)
+    assert not verify(t, fenced(t.gold_sql.replace("COUNT(o.id)", "COUNT(*)"))).passed
+
+
 def test_think_block_is_ignored():
     t = env.reset(0)
     out = "<think>\nnháp:\n" + fenced("SELECT * FROM orders") + "\n</think>\n" + fenced(t.gold_sql)

@@ -11,7 +11,8 @@ Thứ tự kiểm:
   4. chạy trên DB in-memory mới, có query_only + authorizer chỉ cho đọc + giới hạn thời gian:
      nhiều câu lệnh -> FAIL_MULTI_STATEMENT, ghi/ATTACH -> FAIL_NOT_READONLY,
      quá giờ -> FAIL_TIMEOUT, lỗi khác (kể cả exception lạ) -> FAIL_SQL_ERROR
-  5. so với gold trên snapshot A -> FAIL_WRONG_RESULT; trên snapshot B -> FAIL_WRONG_ON_SNAPSHOT_B
+  5. so với gold trên snapshot A -> FAIL_WRONG_RESULT; trên snapshot B -> FAIL_WRONG_ON_SNAPSHOT_B;
+     trên snapshot C (B + ca biên, ví dụ mỗi thành phố có một khách chưa có đơn) -> FAIL_WRONG_ON_EDGE_CASES
 """
 from __future__ import annotations
 
@@ -34,6 +35,7 @@ REASONS = (
     "FAIL_EMPTY_OUTPUT",
     "FAIL_WRONG_RESULT",
     "FAIL_WRONG_ON_SNAPSHOT_B",
+    "FAIL_WRONG_ON_EDGE_CASES",
 )
 
 TIME_LIMIT_S = 1.0  # cho mỗi snapshot
@@ -131,7 +133,8 @@ def verify(task: Task, model_output: str) -> Verdict:
     if sql is None:
         return Verdict(False, "FAIL_NO_SQL", None)
     try:
-        for snapshot, reason in (("A", "FAIL_WRONG_RESULT"), ("B", "FAIL_WRONG_ON_SNAPSHOT_B")):
+        for snapshot, reason in (("A", "FAIL_WRONG_RESULT"), ("B", "FAIL_WRONG_ON_SNAPSHOT_B"),
+                                 ("C", "FAIL_WRONG_ON_EDGE_CASES")):
             got = canonical_rows(_execute(task.seed, snapshot, sql), task.ordered)
             if got != canonical_rows(run_gold(task, snapshot), task.ordered):
                 return Verdict(False, reason, sql)
