@@ -1,0 +1,8 @@
+{
+  "model": "qwen3.5:4b",
+  "base_url": "http://127.0.0.1:11434/v1",
+  "temperature": 0.8,
+  "timeout_s": 180,
+  "think": false,
+  "model_seed_base": 19
+}

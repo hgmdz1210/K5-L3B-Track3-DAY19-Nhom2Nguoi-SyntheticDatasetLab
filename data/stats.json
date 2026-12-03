@@ -1,0 +1,47 @@
+{
+  "N": 150,
+  "k": 4,
+  "total_runs": 600,
+  "pass": 407,
+  "kept_after_dedupe": 310,
+  "pass_rate": 0.6783,
+  "tasks": {
+    "at_least_one_pass": 132,
+    "both_pass_and_fail": 68,
+    "all_pass_or_all_fail": 82,
+    "all_pass": 64,
+    "all_fail": 18
+  },
+  "fail_histogram": {
+    "FAIL_NO_SQL": 0,
+    "FAIL_NOT_READONLY": 0,
+    "FAIL_MULTI_STATEMENT": 1,
+    "FAIL_SQL_ERROR": 73,
+    "FAIL_TIMEOUT": 0,
+    "FAIL_EMPTY_OUTPUT": 0,
+    "FAIL_WRONG_RESULT": 113,
+    "FAIL_WRONG_ON_SNAPSHOT_B": 6
+  },
+  "by_tier": {
+    "hard": {
+      "tasks": 59,
+      "runs": 236,
+      "pass": 155
+    },
+    "medium": {
+      "tasks": 65,
+      "runs": 260,
+      "pass": 162
+    },
+    "easy": {
+      "tasks": 26,
+      "runs": 104,
+      "pass": 90
+    }
+  },
+  "model": "qwen3.5:4b",
+  "temperature": 0.8,
+  "seconds_per_run_mean": 2.169,
+  "first_ts": "2026-12-03T15:34:42",
+  "last_ts": "2026-12-03T15:58:08"
+}
