@@ -4,7 +4,9 @@ Chủ file: Đoàn Sỹ Hưng. An dán nội dung này vào mục 3 của `lab/R
 
 **Environment** (`lab/env.py`, `lab/tasks.py`): `reset(seed)` dựng DB SQLite in-memory 4 bảng (customers, products, orders, order_items) và một câu hỏi tiếng Việt từ 9 template, 3 tier. Một episode có một bước: model trả một câu `SELECT`. Mỗi seed có hai snapshot dữ liệu, A và B, cùng schema, dữ liệu khác nhau (`random.Random(f"{seed}-A")`, `f"{seed}-B"`).
 
-**Task lành:** `reset` chỉ trả task khi kết quả gold ở A không rỗng **và khác** kết quả gold ở B; không thì bốc lại (tất định). Hệ quả: tỉ lệ tier thực tế lệch so với `TIER_WEIGHTS` (seed 0–199: easy 41, medium 90, hard 69), vì câu đếm hay ra cùng số ở hai snapshot.
+**Task lành:** `reset` chỉ trả task khi kết quả gold ở A không rỗng **và khác** kết quả gold ở B; không thì bốc lại (tất định). Hệ quả: tỉ lệ tier thực tế lệch so với `TIER_WEIGHTS` 30/40/30. Trên seed 0–149 (dataset): easy 26, medium 65, hard 59 (17/43/39%). Bản nháp đầu tiên đã chỉ có 24% easy (ngẫu nhiên); thêm vào đó 17/150 seed phải bốc lại, 13 bản nháp bị loại là câu easy (câu đếm hay ra cùng số ở hai snapshot).
+
+**v3:** comment schema liệt kê giá trị hợp lệ của `city`, `category`, `status`; câu hỏi quý ghi rõ tháng. Chỉ đổi chữ: tier, `gold_sql`, `ordered` của seed 0–149 giống hệt v2.
 
 **Verifier** (`lab/verifier.py`), theo thứ tự:
 

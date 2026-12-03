@@ -70,6 +70,26 @@ def test_ordered_tasks_break_ties_on_id():
         assert "ORDER BY" in t.gold_sql.upper() and ".id" in t.gold_sql.split("ORDER BY")[-1]
 
 
+def test_quarter_questions_list_their_months():
+    """v3: "quý 3" mơ hồ (26 lượt FAIL ở v2); đề phải nói rõ là những tháng nào, khớp gold."""
+    checked = 0
+    for s in SEEDS:
+        t = env.reset(s)
+        if "quý" not in t.question:
+            continue
+        months = [int(m) for m in __import__("re").findall(r"'(\d\d)'", t.gold_sql.split("IN")[-1])]
+        assert f"(tháng {', '.join(map(str, months))})" in t.question, t.question
+        checked += 1
+    assert checked > 0
+
+
+def test_schema_lists_city_and_category_values():
+    """v3: model phải thấy đúng chuỗi có dấu (v2 có 11 lượt viết 'do gia dung')."""
+    t = env.reset(0)
+    for value in tasks.CITIES + tasks.CATEGORIES + tasks.STATUSES:
+        assert f"'{value}'" in t.schema_sql, value
+
+
 def test_canonical_rows_treats_int_and_float_alike_and_ignores_order():
     assert env.canonical_rows([(2, "b"), (1.0, "a")], ordered=False) == \
         env.canonical_rows([(1, "a"), (2.0000000001, "b")], ordered=False)

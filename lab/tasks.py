@@ -1,6 +1,8 @@
 """Template task theo tier (easy / medium / hard) và sinh dữ liệu DB theo seed.
 
-Chủ file: Đoàn Sỹ Hưng. Sau T+60 file này bị đóng băng (plan.md, quy tắc 9).
+Chủ file: Đoàn Sỹ Hưng. Đóng băng khi An sinh dữ liệu (plan.md, quy tắc 9).
+v3 mở đóng băng một lần, chỉ đổi chữ (comment schema liệt kê giá trị; câu hỏi quý ghi rõ tháng).
+Cách bốc ngẫu nhiên, tham số, gold_sql và dữ liệu DB không đổi so với v2.
 Sinh ngẫu nhiên bằng random.Random(f"{seed}-A") / random.Random(f"{seed}-B"); không dùng hash().
 """
 from __future__ import annotations
@@ -8,31 +10,6 @@ from __future__ import annotations
 import random
 import sqlite3
 from typing import Callable
-
-SCHEMA_SQL = """\
-CREATE TABLE customers (
-  id INTEGER PRIMARY KEY,
-  name TEXT NOT NULL,
-  city TEXT NOT NULL
-);
-CREATE TABLE products (
-  id INTEGER PRIMARY KEY,
-  name TEXT NOT NULL,
-  category TEXT NOT NULL,
-  price INTEGER NOT NULL          -- nghìn đồng
-);
-CREATE TABLE orders (
-  id INTEGER PRIMARY KEY,
-  customer_id INTEGER NOT NULL REFERENCES customers(id),
-  order_date TEXT NOT NULL,       -- 'YYYY-MM-DD', năm 2025
-  status TEXT NOT NULL            -- 'hoàn thành' | 'đã huỷ' | 'đang giao'
-);
-CREATE TABLE order_items (
-  id INTEGER PRIMARY KEY,
-  order_id INTEGER NOT NULL REFERENCES orders(id),
-  product_id INTEGER NOT NULL REFERENCES products(id),
-  quantity INTEGER NOT NULL
-);"""
 
 CITIES = ["Hà Nội", "Hồ Chí Minh", "Đà Nẵng", "Huế", "Cần Thơ"]
 STATUSES = ["hoàn thành", "đã huỷ", "đang giao"]
@@ -45,6 +22,36 @@ PRODUCTS = {
 CATEGORIES = list(PRODUCTS)
 FAMILY = ["Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Vũ", "Đặng", "Bùi"]
 GIVEN = ["An", "Bình", "Chi", "Dũng", "Giang", "Hà", "Khoa", "Lan", "Minh", "Nam", "Oanh", "Phúc"]
+
+
+def _one_of(values: list[str]) -> str:
+    return " | ".join(f"'{v}'" for v in values)
+
+
+SCHEMA_SQL = f"""\
+CREATE TABLE customers (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT NOT NULL              -- {_one_of(CITIES)}
+);
+CREATE TABLE products (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL,         -- {_one_of(CATEGORIES)}
+  price INTEGER NOT NULL          -- nghìn đồng
+);
+CREATE TABLE orders (
+  id INTEGER PRIMARY KEY,
+  customer_id INTEGER NOT NULL REFERENCES customers(id),
+  order_date TEXT NOT NULL,       -- 'YYYY-MM-DD', năm 2025
+  status TEXT NOT NULL            -- {_one_of(STATUSES)}
+);
+CREATE TABLE order_items (
+  id INTEGER PRIMARY KEY,
+  order_id INTEGER NOT NULL REFERENCES orders(id),
+  product_id INTEGER NOT NULL REFERENCES products(id),
+  quantity INTEGER NOT NULL
+);"""
 
 # Tỉ lệ chọn tier cho mỗi lần bốc. Chỉnh ở đây nếu pass rate quá cao hoặc quá thấp (trước T+60).
 TIER_WEIGHTS = {"easy": 0.3, "medium": 0.4, "hard": 0.3}
@@ -124,8 +131,11 @@ def _m_orders_per_customer(rng):
 
 def _m_revenue_by_city(rng):
     q = rng.randint(1, 4)
-    months = ", ".join(f"'{m:02d}'" for m in range(3 * q - 2, 3 * q + 1))
-    return (f"Tính doanh thu (giá × số lượng, nghìn đồng) của từng thành phố trong quý {q} năm 2025, "
+    month_nums = range(3 * q - 2, 3 * q + 1)
+    months = ", ".join(f"'{m:02d}'" for m in month_nums)
+    in_words = ", ".join(str(m) for m in month_nums)
+    return (f"Tính doanh thu (giá × số lượng, nghìn đồng) của từng thành phố trong quý {q} năm 2025 "
+            f"(tháng {in_words}), "
             f"chỉ tính đơn hàng 'hoàn thành'. Trả về cột: thành phố, doanh thu.",
             "SELECT c.city, SUM(p.price * oi.quantity) FROM order_items oi "
             "JOIN orders o ON o.id = oi.order_id JOIN products p ON p.id = oi.product_id "

@@ -194,6 +194,42 @@ Theo TEAM.md. Hình thức tự do, miễn người khác mở ra hiểu đượ
 - TEAM.md: tên nhóm (không dấu), lớp `L3B`, task, họ tên + MSSV + vai, mỗi người một mục cá nhân có bằng chứng (đường dẫn file hoặc mã commit, lệnh chạy lại).
 - Hạn: **12:45–13:00**. Không kịp thì nộp phần đang có và nói rõ tình trạng.
 
+## v3 · sửa đề và prompt, sinh lại
+
+**Mục tiêu:** bỏ các lỗi do đề và prompt gây ra (khoảng 38/210 lượt FAIL ở v2), mà không làm task dễ đi. Ước lượng sau khi sửa: khoảng 420–430/600 PASS. Số thật lấy từ `data/stats.json` của v3, không lấy từ ước lượng này.
+
+**Không làm:** nới verifier; gợi ý lời giải trong prompt ("nhớ dùng LIMIT", "giá ở `products.price`"); đổi model, temperature, N, k hay seed. Giữ nguyên để v3 so được với v2 theo từng seed.
+
+**Hưng (đã xong):** `tasks.py` mở đóng băng một lần, chỉ đổi chữ.
+- Comment schema liệt kê giá trị `city` và `category` (như `status` đã có), để model thấy đúng chuỗi có dấu. v2 có 11 lượt viết `'do gia dung'`.
+- Câu hỏi quý ghi rõ tháng: "quý 3 năm 2025 (tháng 7, 8, 9)". v2 có khoảng 26 lượt hiểu sai quý.
+- Kiểm: seed 0–149 có tier, `gold_sql`, `ordered` giống hệt v2; `python -m pytest` 50 test.
+
+**An:**
+1. `git pull` trên `main`.
+2. `lab/model.py`, thay dòng quy tắc alias bằng:
+   `"- Alias chỉ dùng chữ a–z, số và dấu gạch dưới (ví dụ doanh_thu), hoặc không đặt alias. Giá trị chuỗi trong điều kiện giữ nguyên có dấu như trong câu hỏi và schema.\n"`
+3. `lab/filter.py`: ghi `stats.json` với `newline="\n"` để chạy trên Windows vẫn ra đúng từng byte.
+4. Pilot, so với v2 trên cùng seed 0–19, lượt 0–1:
+   ```bash
+   python lab/generate.py --n 20 --k 2 --out out_local/pilot_v3.jsonl
+   python lab/filter.py --in out_local/pilot_v3.jsonl --out out_local
+   python -c "import json; f=[json.loads(l) for l in open('data/rejected.jsonl',encoding='utf-8')]; print('v2 PASS cùng seed:', 40-sum(r['seed']<20 and r['run_idx']<2 for r in f))"
+   ```
+   Lệnh thứ ba chạy **trước** bước 5 (lúc `data/rejected.jsonl` còn là v2). Đi tiếp khi pilot không còn chuỗi bỏ dấu và PASS không thấp hơn v2 trên cùng seed.
+5. Cất v2:
+   ```bash
+   mkdir data/v2
+   git mv data/raw.jsonl data/kept.jsonl data/rejected.jsonl data/stats.json data/audit_an.csv data/v2/
+   git commit -m "Archive v2 dataset"
+   ```
+6. `python lab/generate.py --n 150 --k 4` (khoảng 19 phút), rồi `python lab/filter.py --in data/raw.jsonl --out data` và `python -m pytest`. Commit `data/`.
+7. README: bảng v1 / v2 / v3; mẫu bị loại lấy từ v3; mục 7 ghi tác dụng phụ "không dấu" của v2, hai thay đổi của v3, độ lệch tier (26/65/59 so với 30/40/30). Kiểm tay lại 15 mẫu **v3** → `data/audit_an.csv`. Cập nhật mục của An trong `TEAM.md`.
+
+**Hưng, sau khi An push:** tái lập số v3 từ `data/raw.jsonl`, kiểm tay 15 mẫu v3 → `data/audit_hung.csv`, kiểm lại ca #9 trên v3 trong `redteam.md`.
+
+Chấm lại v2 bằng code hiện tại sẽ dừng vì prompt lệch; số v2 nằm ở `data/v2/stats.json`, muốn chạy lại thì checkout commit của v2 (`a446f89`).
+
 ## Nhắc về dữ liệu riêng tư
 
 Không đưa tên, email, key API vào prompt, dataset hay README. Key để trong `.env` (đã nằm trong `.gitignore`).
