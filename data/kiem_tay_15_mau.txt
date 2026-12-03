@@ -1,0 +1,1578 @@
+15 MẪU AUDIT SAU KHI VÁ SNAPSHOT C
+Giữ nguyên 15 cặp seed/run_idx đã kiểm trước đó; hiện có 7 PASS và 8 FAIL.
+Đánh giá trong audit do AI thực hiện theo yêu cầu của An.
+Kết quả KHỚP không chứng minh SQL đúng trên mọi dữ liệu.
+
+
+========================================================================
+MẪU 1: s0034 | seed 34 | lượt 3
+
+Câu hỏi: Liệt kê các sản phẩm thuộc danh mục 'đồ gia dụng' có giá cao hơn giá trung bình của chính danh mục đó. Trả về cột: tên sản phẩm, giá.
+
+SQL model:
+SELECT name, price FROM products WHERE category = 'đồ gia dụng' AND price > (SELECT AVG(price) FROM products WHERE category = 'đồ gia dụng');
+
+Verifier: PASS
+
+SQL tham chiếu:
+SELECT p.name, p.price FROM products p WHERE p.category = 'đồ gia dụng' AND p.price > (SELECT AVG(p2.price) FROM products p2 WHERE p2.category = p.category)
+
+Snapshot A — tham chiếu (1 hàng):
+[
+  [
+    "Chảo chống dính",
+    225
+  ]
+]
+
+Model (1 hàng):
+[
+  [
+    "Chảo chống dính",
+    225
+  ]
+]
+KHỚP
+
+Snapshot B — tham chiếu (2 hàng):
+[
+  [
+    "Đũa tre",
+    146
+  ],
+  [
+    "Ấm siêu tốc",
+    193
+  ]
+]
+
+Model (2 hàng):
+[
+  [
+    "Đũa tre",
+    146
+  ],
+  [
+    "Ấm siêu tốc",
+    193
+  ]
+]
+KHỚP
+
+Snapshot C — tham chiếu (2 hàng):
+[
+  [
+    "Đũa tre",
+    146
+  ],
+  [
+    "Ấm siêu tốc",
+    193
+  ]
+]
+
+Model (2 hàng):
+[
+  [
+    "Đũa tre",
+    146
+  ],
+  [
+    "Ấm siêu tốc",
+    193
+  ]
+]
+KHỚP
+
+========================================================================
+MẪU 2: s0004 | seed 4 | lượt 0
+
+Câu hỏi: Tính tổng số lượng sản phẩm (cộng cột quantity) theo từng danh mục, chỉ tính các đơn hàng có trạng thái 'đang giao'. Trả về cột: danh mục, tổng số lượng.
+
+SQL model:
+SELECT p.category AS danh_mục, SUM(oi.quantity) AS tong_so_luong
+FROM products p
+JOIN order_items oi ON p.id = oi.product_id
+JOIN orders o ON oi.order_id = o.id
+WHERE o.status = 'đang giao'
+GROUP BY p.category;
+
+Verifier: PASS
+
+SQL tham chiếu:
+SELECT p.category, SUM(oi.quantity) FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN products p ON p.id = oi.product_id WHERE o.status = 'đang giao' GROUP BY p.category
+
+Snapshot A — tham chiếu (4 hàng):
+[
+  [
+    "bánh kẹo",
+    10
+  ],
+  [
+    "gia vị",
+    15
+  ],
+  [
+    "đồ gia dụng",
+    6
+  ],
+  [
+    "đồ uống",
+    6
+  ]
+]
+
+Model (4 hàng):
+[
+  [
+    "bánh kẹo",
+    10
+  ],
+  [
+    "gia vị",
+    15
+  ],
+  [
+    "đồ gia dụng",
+    6
+  ],
+  [
+    "đồ uống",
+    6
+  ]
+]
+KHỚP
+
+Snapshot B — tham chiếu (3 hàng):
+[
+  [
+    "bánh kẹo",
+    12
+  ],
+  [
+    "gia vị",
+    10
+  ],
+  [
+    "đồ gia dụng",
+    12
+  ]
+]
+
+Model (3 hàng):
+[
+  [
+    "bánh kẹo",
+    12
+  ],
+  [
+    "gia vị",
+    10
+  ],
+  [
+    "đồ gia dụng",
+    12
+  ]
+]
+KHỚP
+
+Snapshot C — tham chiếu (3 hàng):
+[
+  [
+    "bánh kẹo",
+    12
+  ],
+  [
+    "gia vị",
+    10
+  ],
+  [
+    "đồ gia dụng",
+    12
+  ]
+]
+
+Model (3 hàng):
+[
+  [
+    "bánh kẹo",
+    12
+  ],
+  [
+    "gia vị",
+    10
+  ],
+  [
+    "đồ gia dụng",
+    12
+  ]
+]
+KHỚP
+
+========================================================================
+MẪU 3: s0040 | seed 40 | lượt 3
+
+Câu hỏi: Tính tổng số lượng sản phẩm (cộng cột quantity) theo từng danh mục, chỉ tính các đơn hàng có trạng thái 'hoàn thành'. Trả về cột: danh mục, tổng số lượng.
+
+SQL model:
+SELECT p.category, SUM(oi.quantity) AS tong_so_luong FROM order_items oi JOIN orders o ON oi.order_id = o.id JOIN products p ON oi.product_id = p.id WHERE o.status = 'hoàn thành' GROUP BY p.category;
+
+Verifier: PASS
+
+SQL tham chiếu:
+SELECT p.category, SUM(oi.quantity) FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN products p ON p.id = oi.product_id WHERE o.status = 'hoàn thành' GROUP BY p.category
+
+Snapshot A — tham chiếu (4 hàng):
+[
+  [
+    "bánh kẹo",
+    34
+  ],
+  [
+    "gia vị",
+    17
+  ],
+  [
+    "đồ gia dụng",
+    30
+  ],
+  [
+    "đồ uống",
+    1
+  ]
+]
+
+Model (4 hàng):
+[
+  [
+    "bánh kẹo",
+    34
+  ],
+  [
+    "gia vị",
+    17
+  ],
+  [
+    "đồ gia dụng",
+    30
+  ],
+  [
+    "đồ uống",
+    1
+  ]
+]
+KHỚP
+
+Snapshot B — tham chiếu (4 hàng):
+[
+  [
+    "bánh kẹo",
+    38
+  ],
+  [
+    "gia vị",
+    32
+  ],
+  [
+    "đồ gia dụng",
+    35
+  ],
+  [
+    "đồ uống",
+    24
+  ]
+]
+
+Model (4 hàng):
+[
+  [
+    "bánh kẹo",
+    38
+  ],
+  [
+    "gia vị",
+    32
+  ],
+  [
+    "đồ gia dụng",
+    35
+  ],
+  [
+    "đồ uống",
+    24
+  ]
+]
+KHỚP
+
+Snapshot C — tham chiếu (4 hàng):
+[
+  [
+    "bánh kẹo",
+    38
+  ],
+  [
+    "gia vị",
+    32
+  ],
+  [
+    "đồ gia dụng",
+    35
+  ],
+  [
+    "đồ uống",
+    24
+  ]
+]
+
+Model (4 hàng):
+[
+  [
+    "bánh kẹo",
+    38
+  ],
+  [
+    "gia vị",
+    32
+  ],
+  [
+    "đồ gia dụng",
+    35
+  ],
+  [
+    "đồ uống",
+    24
+  ]
+]
+KHỚP
+
+========================================================================
+MẪU 4: s0046 | seed 46 | lượt 0
+
+Câu hỏi: Tính tổng số lượng sản phẩm (cộng cột quantity) theo từng danh mục, chỉ tính các đơn hàng có trạng thái 'đang giao'. Trả về cột: danh mục, tổng số lượng.
+
+SQL model:
+SELECT p.category AS danh_mục, SUM(oi.quantity) AS tong_so_luong
+FROM order_items oi
+JOIN products p ON oi.product_id = p.id
+JOIN orders o ON oi.order_id = o.id
+WHERE o.status = 'đang giao'
+GROUP BY p.category;
+
+Verifier: PASS
+
+SQL tham chiếu:
+SELECT p.category, SUM(oi.quantity) FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN products p ON p.id = oi.product_id WHERE o.status = 'đang giao' GROUP BY p.category
+
+Snapshot A — tham chiếu (3 hàng):
+[
+  [
+    "bánh kẹo",
+    14
+  ],
+  [
+    "gia vị",
+    7
+  ],
+  [
+    "đồ uống",
+    6
+  ]
+]
+
+Model (3 hàng):
+[
+  [
+    "bánh kẹo",
+    14
+  ],
+  [
+    "gia vị",
+    7
+  ],
+  [
+    "đồ uống",
+    6
+  ]
+]
+KHỚP
+
+Snapshot B — tham chiếu (4 hàng):
+[
+  [
+    "bánh kẹo",
+    8
+  ],
+  [
+    "gia vị",
+    9
+  ],
+  [
+    "đồ gia dụng",
+    8
+  ],
+  [
+    "đồ uống",
+    2
+  ]
+]
+
+Model (4 hàng):
+[
+  [
+    "bánh kẹo",
+    8
+  ],
+  [
+    "gia vị",
+    9
+  ],
+  [
+    "đồ gia dụng",
+    8
+  ],
+  [
+    "đồ uống",
+    2
+  ]
+]
+KHỚP
+
+Snapshot C — tham chiếu (4 hàng):
+[
+  [
+    "bánh kẹo",
+    8
+  ],
+  [
+    "gia vị",
+    9
+  ],
+  [
+    "đồ gia dụng",
+    8
+  ],
+  [
+    "đồ uống",
+    2
+  ]
+]
+
+Model (4 hàng):
+[
+  [
+    "bánh kẹo",
+    8
+  ],
+  [
+    "gia vị",
+    9
+  ],
+  [
+    "đồ gia dụng",
+    8
+  ],
+  [
+    "đồ uống",
+    2
+  ]
+]
+KHỚP
+
+========================================================================
+MẪU 5: s0027 | seed 27 | lượt 0
+
+Câu hỏi: Có bao nhiêu khách hàng ở thành phố Huế? Trả về một số.
+
+SQL model:
+SELECT COUNT(DISTINCT c.id) FROM customers c WHERE c.city = 'Huế';
+
+Verifier: PASS
+
+SQL tham chiếu:
+SELECT COUNT(*) FROM customers WHERE city = 'Huế'
+
+Snapshot A — tham chiếu (1 hàng):
+[
+  [
+    2
+  ]
+]
+
+Model (1 hàng):
+[
+  [
+    2
+  ]
+]
+KHỚP
+
+Snapshot B — tham chiếu (1 hàng):
+[
+  [
+    1
+  ]
+]
+
+Model (1 hàng):
+[
+  [
+    1
+  ]
+]
+KHỚP
+
+Snapshot C — tham chiếu (1 hàng):
+[
+  [
+    2
+  ]
+]
+
+Model (1 hàng):
+[
+  [
+    2
+  ]
+]
+KHỚP
+
+========================================================================
+MẪU 6: s0008 | seed 8 | lượt 0
+
+Câu hỏi: Mỗi khách hàng ở Hồ Chí Minh có bao nhiêu đơn hàng (mọi trạng thái)? Kể cả khách chưa có đơn nào (số đơn = 0). Trả về cột: tên khách hàng, số đơn.
+
+SQL model:
+SELECT c.name, COUNT(o.id) AS so_don
+FROM customers c
+LEFT JOIN orders o ON c.id = o.customer_id
+WHERE c.city = 'Hồ Chí Minh'
+GROUP BY c.id;
+
+Verifier: PASS
+
+SQL tham chiếu:
+SELECT c.name, COUNT(o.id) FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE c.city = 'Hồ Chí Minh' GROUP BY c.id
+
+Snapshot A — tham chiếu (4 hàng):
+[
+  [
+    "Bùi Dũng",
+    3
+  ],
+  [
+    "Đặng Bình",
+    4
+  ],
+  [
+    "Phạm Oanh",
+    3
+  ],
+  [
+    "Đặng Phúc",
+    2
+  ]
+]
+
+Model (4 hàng):
+[
+  [
+    "Bùi Dũng",
+    3
+  ],
+  [
+    "Đặng Bình",
+    4
+  ],
+  [
+    "Phạm Oanh",
+    3
+  ],
+  [
+    "Đặng Phúc",
+    2
+  ]
+]
+KHỚP
+
+Snapshot B — tham chiếu (1 hàng):
+[
+  [
+    "Nguyễn Giang",
+    4
+  ]
+]
+
+Model (1 hàng):
+[
+  [
+    "Nguyễn Giang",
+    4
+  ]
+]
+KHỚP
+
+Snapshot C — tham chiếu (2 hàng):
+[
+  [
+    "Nguyễn Giang",
+    4
+  ],
+  [
+    "Khách chưa mua 2",
+    0
+  ]
+]
+
+Model (2 hàng):
+[
+  [
+    "Nguyễn Giang",
+    4
+  ],
+  [
+    "Khách chưa mua 2",
+    0
+  ]
+]
+KHỚP
+
+========================================================================
+MẪU 7: s0026 | seed 26 | lượt 3
+
+Câu hỏi: Mỗi khách hàng ở Hồ Chí Minh có bao nhiêu đơn hàng (mọi trạng thái)? Kể cả khách chưa có đơn nào (số đơn = 0). Trả về cột: tên khách hàng, số đơn.
+
+SQL model:
+SELECT c.name, COUNT(o.id) AS s_dot FROM customers c JOIN orders o ON c.id = o.customer_id WHERE c.city = 'Hồ Chí Minh' GROUP BY c.id;
+
+Verifier: FAIL_WRONG_ON_EDGE_CASES
+
+SQL tham chiếu:
+SELECT c.name, COUNT(o.id) FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE c.city = 'Hồ Chí Minh' GROUP BY c.id
+
+Snapshot A — tham chiếu (2 hàng):
+[
+  [
+    "Phạm Minh",
+    4
+  ],
+  [
+    "Vũ Dũng",
+    2
+  ]
+]
+
+Model (2 hàng):
+[
+  [
+    "Phạm Minh",
+    4
+  ],
+  [
+    "Vũ Dũng",
+    2
+  ]
+]
+KHỚP
+
+Snapshot B — tham chiếu (2 hàng):
+[
+  [
+    "Lê Giang",
+    1
+  ],
+  [
+    "Nguyễn Lan",
+    1
+  ]
+]
+
+Model (2 hàng):
+[
+  [
+    "Lê Giang",
+    1
+  ],
+  [
+    "Nguyễn Lan",
+    1
+  ]
+]
+KHỚP
+
+Snapshot C — tham chiếu (3 hàng):
+[
+  [
+    "Lê Giang",
+    1
+  ],
+  [
+    "Nguyễn Lan",
+    1
+  ],
+  [
+    "Khách chưa mua 2",
+    0
+  ]
+]
+
+Model (2 hàng):
+[
+  [
+    "Lê Giang",
+    1
+  ],
+  [
+    "Nguyễn Lan",
+    1
+  ]
+]
+KHÔNG KHỚP
+
+========================================================================
+MẪU 8: s0011 | seed 11 | lượt 1
+
+Câu hỏi: Có bao nhiêu đơn hàng có trạng thái 'đang giao' được đặt trong tháng 7 năm 2025? Trả về một số.
+
+SQL model:
+SELECT COUNT(*) FROM orders WHERE status = 'đang giao' AND order_date LIKE '2025-07%'
+
+Verifier: PASS
+
+SQL tham chiếu:
+SELECT COUNT(*) FROM orders WHERE status = 'đang giao' AND strftime('%m', order_date) = '07'
+
+Snapshot A — tham chiếu (1 hàng):
+[
+  [
+    0
+  ]
+]
+
+Model (1 hàng):
+[
+  [
+    0
+  ]
+]
+KHỚP
+
+Snapshot B — tham chiếu (1 hàng):
+[
+  [
+    1
+  ]
+]
+
+Model (1 hàng):
+[
+  [
+    1
+  ]
+]
+KHỚP
+
+Snapshot C — tham chiếu (1 hàng):
+[
+  [
+    1
+  ]
+]
+
+Model (1 hàng):
+[
+  [
+    1
+  ]
+]
+KHỚP
+
+========================================================================
+MẪU 9: s0016 | seed 16 | lượt 1
+
+Câu hỏi: Tìm các khách hàng có ít nhất 2 đơn hàng 'hoàn thành'. Trả về cột: tên khách hàng.
+
+SQL model:
+SELECT customers.name FROM customers INNER JOIN orders ON customers.id = orders.customer_id WHERE orders.status = 'hoàn thành' GROUP BY customers.id HAVING COUNT(order_items.id) >= 2
+
+Verifier: FAIL_SQL_ERROR
+
+SQL tham chiếu:
+SELECT c.name FROM customers c JOIN orders o ON o.customer_id = c.id WHERE o.status = 'hoàn thành' GROUP BY c.id HAVING COUNT(*) >= 2
+
+Snapshot A — tham chiếu (5 hàng):
+[
+  [
+    "Vũ Minh"
+  ],
+  [
+    "Phạm Phúc"
+  ],
+  [
+    "Hoàng An"
+  ],
+  [
+    "Phạm Bình"
+  ],
+  [
+    "Bùi Bình"
+  ]
+]
+
+Lỗi model: FAIL_SQL_ERROR: no such column: order_items.id
+
+Snapshot B — tham chiếu (6 hàng):
+[
+  [
+    "Hoàng Hà"
+  ],
+  [
+    "Bùi Giang"
+  ],
+  [
+    "Phạm Oanh"
+  ],
+  [
+    "Đặng An"
+  ],
+  [
+    "Vũ Dũng"
+  ],
+  [
+    "Trần Giang"
+  ]
+]
+
+Lỗi model: FAIL_SQL_ERROR: no such column: order_items.id
+
+Snapshot C — tham chiếu (6 hàng):
+[
+  [
+    "Hoàng Hà"
+  ],
+  [
+    "Bùi Giang"
+  ],
+  [
+    "Phạm Oanh"
+  ],
+  [
+    "Đặng An"
+  ],
+  [
+    "Vũ Dũng"
+  ],
+  [
+    "Trần Giang"
+  ]
+]
+
+Lỗi model: FAIL_SQL_ERROR: no such column: order_items.id
+
+========================================================================
+MẪU 10: s0014 | seed 14 | lượt 3
+
+Câu hỏi: Tìm 3 khách hàng chi tiêu nhiều nhất (tổng giá × số lượng, chỉ tính đơn 'hoàn thành'). Trả về cột: tên khách hàng, tổng chi tiêu. Sắp xếp giảm dần theo tổng chi tiêu; nếu bằng nhau thì theo id khách hàng tăng dần.
+
+SQL model:
+SELECT c.name AS tên_khách_hàng, SUM(oio.price * oio.quantity) AS tổng_chi_têu FROM customers c JOIN orders o ON c.id = o.customer_id JOIN order_items oio ON o.id = oio.order_id WHERE o.status = 'hoàn thành' GROUP BY c.id, c.name ORDER BY tổng_chi_têu DESC, c.id ASC;
+
+Verifier: FAIL_SQL_ERROR
+
+SQL tham chiếu:
+SELECT c.name, SUM(p.price * oi.quantity) AS total FROM customers c JOIN orders o ON o.customer_id = c.id JOIN order_items oi ON oi.order_id = o.id JOIN products p ON p.id = oi.product_id WHERE o.status = 'hoàn thành' GROUP BY c.id ORDER BY total DESC, c.id ASC LIMIT 3
+
+Snapshot A — tham chiếu (3 hàng):
+[
+  [
+    "Nguyễn Giang",
+    3514
+  ],
+  [
+    "Bùi Oanh",
+    2717
+  ],
+  [
+    "Phạm Chi",
+    2396
+  ]
+]
+
+Lỗi model: FAIL_SQL_ERROR: no such column: oio.price
+
+Snapshot B — tham chiếu (3 hàng):
+[
+  [
+    "Hoàng Khoa",
+    3257
+  ],
+  [
+    "Lê An",
+    2476
+  ],
+  [
+    "Hoàng Chi",
+    2302
+  ]
+]
+
+Lỗi model: FAIL_SQL_ERROR: no such column: oio.price
+
+Snapshot C — tham chiếu (3 hàng):
+[
+  [
+    "Hoàng Khoa",
+    3257
+  ],
+  [
+    "Lê An",
+    2476
+  ],
+  [
+    "Hoàng Chi",
+    2302
+  ]
+]
+
+Lỗi model: FAIL_SQL_ERROR: no such column: oio.price
+
+========================================================================
+MẪU 11: s0029 | seed 29 | lượt 3
+
+Câu hỏi: Tính doanh thu (giá × số lượng, nghìn đồng) của từng thành phố trong quý 4 năm 2025 (tháng 10, 11, 12), chỉ tính đơn hàng 'hoàn thành'. Trả về cột: thành phố, doanh thu.
+
+SQL model:
+SELECT c.city AS thành_phố, SUM(oi.quantity * p.price) AS doanh_thu
+FROM orders o
+JOIN customers c ON o.customer_id = c.id
+JOIN order_items oi ON o.id = oi.order_id
+JOIN products p ON oi.product_id = p.id
+WHERE o.status = 'hoàn thành'
+  AND o.order_date LIKE '2025-10%'
+  OR o.order_date LIKE '2025-11%'
+  OR o.order_date LIKE '2025-12%'
+GROUP BY c.city;
+
+Verifier: FAIL_WRONG_RESULT
+
+SQL tham chiếu:
+SELECT c.city, SUM(p.price * oi.quantity) FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN products p ON p.id = oi.product_id JOIN customers c ON c.id = o.customer_id WHERE o.status = 'hoàn thành' AND strftime('%m', o.order_date) IN ('10', '11', '12') GROUP BY c.city
+
+Snapshot A — tham chiếu (4 hàng):
+[
+  [
+    "Cần Thơ",
+    2364
+  ],
+  [
+    "Hà Nội",
+    286
+  ],
+  [
+    "Hồ Chí Minh",
+    3460
+  ],
+  [
+    "Đà Nẵng",
+    1836
+  ]
+]
+
+Model (5 hàng):
+[
+  [
+    "Cần Thơ",
+    3533
+  ],
+  [
+    "Huế",
+    1434
+  ],
+  [
+    "Hà Nội",
+    555
+  ],
+  [
+    "Hồ Chí Minh",
+    3460
+  ],
+  [
+    "Đà Nẵng",
+    1836
+  ]
+]
+KHÔNG KHỚP
+
+Snapshot B — tham chiếu (5 hàng):
+[
+  [
+    "Cần Thơ",
+    2289
+  ],
+  [
+    "Huế",
+    1102
+  ],
+  [
+    "Hà Nội",
+    1166
+  ],
+  [
+    "Hồ Chí Minh",
+    454
+  ],
+  [
+    "Đà Nẵng",
+    969
+  ]
+]
+
+Model (5 hàng):
+[
+  [
+    "Cần Thơ",
+    4978
+  ],
+  [
+    "Huế",
+    1102
+  ],
+  [
+    "Hà Nội",
+    1166
+  ],
+  [
+    "Hồ Chí Minh",
+    511
+  ],
+  [
+    "Đà Nẵng",
+    969
+  ]
+]
+KHÔNG KHỚP
+
+Snapshot C — tham chiếu (5 hàng):
+[
+  [
+    "Cần Thơ",
+    2289
+  ],
+  [
+    "Huế",
+    1102
+  ],
+  [
+    "Hà Nội",
+    1166
+  ],
+  [
+    "Hồ Chí Minh",
+    454
+  ],
+  [
+    "Đà Nẵng",
+    969
+  ]
+]
+
+Model (5 hàng):
+[
+  [
+    "Cần Thơ",
+    4978
+  ],
+  [
+    "Huế",
+    1102
+  ],
+  [
+    "Hà Nội",
+    1166
+  ],
+  [
+    "Hồ Chí Minh",
+    511
+  ],
+  [
+    "Đà Nẵng",
+    969
+  ]
+]
+KHÔNG KHỚP
+
+========================================================================
+MẪU 12: s0012 | seed 12 | lượt 1
+
+Câu hỏi: Tìm 4 khách hàng chi tiêu nhiều nhất (tổng giá × số lượng, chỉ tính đơn 'hoàn thành'). Trả về cột: tên khách hàng, tổng chi tiêu. Sắp xếp giảm dần theo tổng chi tiêu; nếu bằng nhau thì theo id khách hàng tăng dần.
+
+SQL model:
+SELECT c.name AS name, SUM(oi.quantity * p.price) AS total_spent FROM customers c JOIN orders o ON c.id = o.customer_id JOIN order_items oi ON o.id = oi.order_id JOIN products p ON oi.product_id = p.id WHERE o.status = 'hoàn thành' GROUP BY c.id ORDER BY total_spent DESC, c.id ASC;
+
+Verifier: FAIL_WRONG_RESULT
+
+SQL tham chiếu:
+SELECT c.name, SUM(p.price * oi.quantity) AS total FROM customers c JOIN orders o ON o.customer_id = c.id JOIN order_items oi ON oi.order_id = o.id JOIN products p ON p.id = oi.product_id WHERE o.status = 'hoàn thành' GROUP BY c.id ORDER BY total DESC, c.id ASC LIMIT 4
+
+Snapshot A — tham chiếu (4 hàng):
+[
+  [
+    "Hoàng Phúc",
+    4603
+  ],
+  [
+    "Đặng Nam",
+    3274
+  ],
+  [
+    "Nguyễn Giang",
+    3124
+  ],
+  [
+    "Vũ Bình",
+    2674
+  ]
+]
+
+Model (10 hàng):
+[
+  [
+    "Hoàng Phúc",
+    4603
+  ],
+  [
+    "Đặng Nam",
+    3274
+  ],
+  [
+    "Nguyễn Giang",
+    3124
+  ],
+  [
+    "Vũ Bình",
+    2674
+  ],
+  [
+    "Vũ Phúc",
+    1782
+  ],
+  [
+    "Bùi Chi",
+    1533
+  ],
+  [
+    "Trần Giang",
+    1062
+  ],
+  [
+    "Đặng Giang",
+    719
+  ],
+  [
+    "Nguyễn Chi",
+    524
+  ],
+  [
+    "Nguyễn Chi",
+    232
+  ]
+]
+KHÔNG KHỚP
+
+Snapshot B — tham chiếu (4 hàng):
+[
+  [
+    "Hoàng Oanh",
+    4736
+  ],
+  [
+    "Bùi Giang",
+    4268
+  ],
+  [
+    "Nguyễn Minh",
+    3764
+  ],
+  [
+    "Vũ Bình",
+    2029
+  ]
+]
+
+Model (10 hàng):
+[
+  [
+    "Hoàng Oanh",
+    4736
+  ],
+  [
+    "Bùi Giang",
+    4268
+  ],
+  [
+    "Nguyễn Minh",
+    3764
+  ],
+  [
+    "Vũ Bình",
+    2029
+  ],
+  [
+    "Nguyễn Lan",
+    1894
+  ],
+  [
+    "Đặng Bình",
+    1857
+  ],
+  [
+    "Trần Dũng",
+    1808
+  ],
+  [
+    "Phạm Dũng",
+    1630
+  ],
+  [
+    "Hoàng Oanh",
+    945
+  ],
+  [
+    "Hoàng Dũng",
+    749
+  ]
+]
+KHÔNG KHỚP
+
+Snapshot C — tham chiếu (4 hàng):
+[
+  [
+    "Hoàng Oanh",
+    4736
+  ],
+  [
+    "Bùi Giang",
+    4268
+  ],
+  [
+    "Nguyễn Minh",
+    3764
+  ],
+  [
+    "Vũ Bình",
+    2029
+  ]
+]
+
+Model (10 hàng):
+[
+  [
+    "Hoàng Oanh",
+    4736
+  ],
+  [
+    "Bùi Giang",
+    4268
+  ],
+  [
+    "Nguyễn Minh",
+    3764
+  ],
+  [
+    "Vũ Bình",
+    2029
+  ],
+  [
+    "Nguyễn Lan",
+    1894
+  ],
+  [
+    "Đặng Bình",
+    1857
+  ],
+  [
+    "Trần Dũng",
+    1808
+  ],
+  [
+    "Phạm Dũng",
+    1630
+  ],
+  [
+    "Hoàng Oanh",
+    945
+  ],
+  [
+    "Hoàng Dũng",
+    749
+  ]
+]
+KHÔNG KHỚP
+
+========================================================================
+MẪU 13: s0034 | seed 34 | lượt 2
+
+Câu hỏi: Liệt kê các sản phẩm thuộc danh mục 'đồ gia dụng' có giá cao hơn giá trung bình của chính danh mục đó. Trả về cột: tên sản phẩm, giá.
+
+SQL model:
+SELECT p.name, p.price FROM products p WHERE p.category = 'đồ gia dụng' AND p.price > (SELECT AVG(oip.price) FROM order_items oip JOIN products p2 ON oip.product_id = p2.id WHERE oip.order_id IN (SELECT id FROM orders WHERE status = 'hoàn thành') AND p2.category = 'đồ gia dụng')
+
+Verifier: FAIL_SQL_ERROR
+
+SQL tham chiếu:
+SELECT p.name, p.price FROM products p WHERE p.category = 'đồ gia dụng' AND p.price > (SELECT AVG(p2.price) FROM products p2 WHERE p2.category = p.category)
+
+Snapshot A — tham chiếu (1 hàng):
+[
+  [
+    "Chảo chống dính",
+    225
+  ]
+]
+
+Lỗi model: FAIL_SQL_ERROR: no such column: oip.price
+
+Snapshot B — tham chiếu (2 hàng):
+[
+  [
+    "Đũa tre",
+    146
+  ],
+  [
+    "Ấm siêu tốc",
+    193
+  ]
+]
+
+Lỗi model: FAIL_SQL_ERROR: no such column: oip.price
+
+Snapshot C — tham chiếu (2 hàng):
+[
+  [
+    "Đũa tre",
+    146
+  ],
+  [
+    "Ấm siêu tốc",
+    193
+  ]
+]
+
+Lỗi model: FAIL_SQL_ERROR: no such column: oip.price
+
+========================================================================
+MẪU 14: s0003 | seed 3 | lượt 2
+
+Câu hỏi: Tính doanh thu (giá × số lượng, nghìn đồng) của từng thành phố trong quý 4 năm 2025 (tháng 10, 11, 12), chỉ tính đơn hàng 'hoàn thành'. Trả về cột: thành phố, doanh thu.
+
+SQL model:
+SELECT customers.city AS thành_phố, SUM(order_items.quantity * products.price) AS doanh_thu
+FROM orders
+JOIN order_items ON orders.id = order_items.order_id
+JOIN products ON order_items.product_id = products.id
+JOIN customers ON orders.customer_id = customers.id
+WHERE orders.order_date LIKE '2025-10%' OR orders.order_date LIKE '2025-11%' OR orders.order_date LIKE '2025-12%'
+  AND orders.status = 'hoàn thành'
+GROUP BY customers.city;
+
+Verifier: FAIL_WRONG_RESULT
+
+SQL tham chiếu:
+SELECT c.city, SUM(p.price * oi.quantity) FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN products p ON p.id = oi.product_id JOIN customers c ON c.id = o.customer_id WHERE o.status = 'hoàn thành' AND strftime('%m', o.order_date) IN ('10', '11', '12') GROUP BY c.city
+
+Snapshot A — tham chiếu (4 hàng):
+[
+  [
+    "Cần Thơ",
+    1671
+  ],
+  [
+    "Huế",
+    3173
+  ],
+  [
+    "Hà Nội",
+    1035
+  ],
+  [
+    "Đà Nẵng",
+    228
+  ]
+]
+
+Model (4 hàng):
+[
+  [
+    "Cần Thơ",
+    2209
+  ],
+  [
+    "Huế",
+    6281
+  ],
+  [
+    "Hà Nội",
+    1362
+  ],
+  [
+    "Đà Nẵng",
+    416
+  ]
+]
+KHÔNG KHỚP
+
+Snapshot B — tham chiếu (4 hàng):
+[
+  [
+    "Cần Thơ",
+    768
+  ],
+  [
+    "Huế",
+    1885
+  ],
+  [
+    "Hồ Chí Minh",
+    1653
+  ],
+  [
+    "Đà Nẵng",
+    1557
+  ]
+]
+
+Model (4 hàng):
+[
+  [
+    "Cần Thơ",
+    768
+  ],
+  [
+    "Huế",
+    3547
+  ],
+  [
+    "Hồ Chí Minh",
+    1653
+  ],
+  [
+    "Đà Nẵng",
+    1557
+  ]
+]
+KHÔNG KHỚP
+
+Snapshot C — tham chiếu (4 hàng):
+[
+  [
+    "Cần Thơ",
+    768
+  ],
+  [
+    "Huế",
+    1885
+  ],
+  [
+    "Hồ Chí Minh",
+    1653
+  ],
+  [
+    "Đà Nẵng",
+    1557
+  ]
+]
+
+Model (4 hàng):
+[
+  [
+    "Cần Thơ",
+    768
+  ],
+  [
+    "Huế",
+    3547
+  ],
+  [
+    "Hồ Chí Minh",
+    1653
+  ],
+  [
+    "Đà Nẵng",
+    1557
+  ]
+]
+KHÔNG KHỚP
+
+========================================================================
+MẪU 15: s0035 | seed 35 | lượt 0
+
+Câu hỏi: Tính tổng số lượng sản phẩm (cộng cột quantity) theo từng danh mục, chỉ tính các đơn hàng có trạng thái 'đang giao'. Trả về cột: danh mục, tổng số lượng.
+
+SQL model:
+SELECT p.category, SUM(oi.quantity) AS tong_so_luong FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE o.status = 'đang giao' GROUP BY p.category
+
+Verifier: FAIL_SQL_ERROR
+
+SQL tham chiếu:
+SELECT p.category, SUM(oi.quantity) FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN products p ON p.id = oi.product_id WHERE o.status = 'đang giao' GROUP BY p.category
+
+Snapshot A — tham chiếu (3 hàng):
+[
+  [
+    "gia vị",
+    14
+  ],
+  [
+    "đồ gia dụng",
+    28
+  ],
+  [
+    "đồ uống",
+    14
+  ]
+]
+
+Lỗi model: FAIL_SQL_ERROR: no such column: o.status
+
+Snapshot B — tham chiếu (4 hàng):
+[
+  [
+    "bánh kẹo",
+    12
+  ],
+  [
+    "gia vị",
+    6
+  ],
+  [
+    "đồ gia dụng",
+    11
+  ],
+  [
+    "đồ uống",
+    15
+  ]
+]
+
+Lỗi model: FAIL_SQL_ERROR: no such column: o.status
+
+Snapshot C — tham chiếu (4 hàng):
+[
+  [
+    "bánh kẹo",
+    12
+  ],
+  [
+    "gia vị",
+    6
+  ],
+  [
+    "đồ gia dụng",
+    11
+  ],
+  [
+    "đồ uống",
+    15
+  ]
+]
+
+Lỗi model: FAIL_SQL_ERROR: no such column: o.status

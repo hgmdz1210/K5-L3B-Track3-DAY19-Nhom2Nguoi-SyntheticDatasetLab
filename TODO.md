@@ -7,6 +7,16 @@ Giải thích chi tiết và hợp đồng giữa hai người ở [plan.md](pla
 
 **Luật chung:** mỗi file một chủ, không sửa file người kia. `git pull --rebase` trước mỗi `git push`. Chỉ An commit `data/`.
 
+## Cập nhật sau v3 · An
+
+- [x] Chấm lại 200 lượt raw v3 với verifier `f557afb` (snapshot C): 142 PASS, giữ 115, ba lượt `FAIL_WRONG_ON_EDGE_CASES`; không sinh lại.
+- [x] Cập nhật README mục 3–7, số liệu và mục cá nhân của An trong TEAM; 57 test pass.
+- [x] Đối chiếu lại cùng 15 mẫu audit bằng AI: đồng ý verifier 15/15 sau bản vá; lưu kết quả SQL trên A/B/C trong `data/kiem_tay_15_mau.txt`.
+- [ ] An kiểm lại độc lập các đánh giá AI trong audit; gửi MSSV cho Hưng.
+- [x] Commit và push kết quả chấm lại lên nhánh `PhamThanhAn` (xem lịch sử Git của nhánh).
+
+Các checkbox lịch trình bên dưới được giữ lại nếu chưa có bằng chứng về bước phối hợp hoặc chạy pilot tương ứng.
+
 ## T+0–15 · Khởi động
 
 **Cả hai**
