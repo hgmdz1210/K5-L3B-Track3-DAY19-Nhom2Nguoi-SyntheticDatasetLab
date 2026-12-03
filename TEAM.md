@@ -59,13 +59,13 @@ Phần 2 (dataset và README): `lab/model.py`, `lab/generate.py`, `lab/filter.py
 ### Đóng góp cụ thể
 
 - Gọi `qwen3.5:4b` qua Ollama, tắt thinking bằng `reasoning_effort: none`. Sinh 150 task × 4 lượt, chấm bằng `verify`, dedupe bằng `normalize_sql`.
-- v1: 407/600 PASS, giữ 310. Template doanh thu chỉ 9/92 PASS vì alias `AS doanh thu` (42 lượt `FAIL_SQL_ERROR`).
-- Sửa prompt (alias không khoảng trắng) và bỏ fallback HTTP 400. v2: 390/600 PASS, giữ 323, template doanh thu 18/92, không còn alias `AS doanh thu`. Bản v1 giữ ở `data/v1/`.
-- Kiểm tay 15 mẫu v2: verifier đồng ý 15/15 (`data/audit_an.csv`).
-- AI coding assistant: dùng Cursor để viết pipeline, chạy qwen và sửa theo review.
+- v1: 407/600 PASS, giữ 310; 42 lượt lỗi do alias `AS doanh thu`. v2: 390/600 PASS, giữ 323; prompt cấm alias có khoảng trắng nhưng gây lỗi bỏ dấu trong giá trị chuỗi. v1: commit `0fc7496`, v2: commit `a446f89`.
+- v3: sửa prompt để giữ dấu giá trị, ghi `stats.json` với LF và thêm hai test; sinh 50 task × 4 lượt, được 145/200 PASS và giữ 118. Trên cùng seed 0–49, v2 đạt 125/200 PASS.
+- AI chọn và đối chiếu 15 mẫu v3: đồng ý verifier 14/15; `s0026` lượt 3 dùng JOIN thường, bỏ khách chưa có đơn nhưng vẫn PASS. Chi tiết ở `data/audit_an.csv`; An chưa kiểm tay các mẫu này.
+- AI coding assistant: dùng Cursor cho pipeline ban đầu; Codex thực hiện thay đổi v3, chạy model và đánh giá 15 mẫu.
 
 ### Bằng chứng
 
-- Commit `0fc7496` (pipeline và data v1), `49fe645` (sửa prompt), `17446a5` (cất v1), `a446f89` (data v2 và README).
-- Chạy lại: `python lab/filter.py --in data/raw.jsonl --out data` ra `data/stats.json`; `python -m pytest` (48 test). Chấm lại v1: `python lab/filter.py` sẽ dừng vì prompt lệch; số v1 nằm ở `data/v1/stats.json`.
+- Commit `0fc7496` (pipeline và data v1), `49fe645` (sửa prompt), `a446f89` (data v2 và README); các thay đổi v3 xem trong lịch sử Git của nhánh.
+- Chạy lại: `python lab/generate.py --n 50 --k 4`, `python lab/filter.py --in data/raw.jsonl --out data`, `python -m pytest` (52 test). Chấm lại v1 hoặc v2: checkout commit tương ứng.
 - MSSV chưa điền. Hưng điền vào bảng thành viên khi nhận MSSV.
